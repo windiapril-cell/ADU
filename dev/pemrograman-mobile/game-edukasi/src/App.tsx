@@ -129,6 +129,43 @@ body {
 .musuh { left: 63cqw; top: 114cqw; width: 36cqw; height: 17cqw; filter: drop-shadow(0 1cqw 0.8cqw rgba(20,60,30,.3)); }
 .papan, .maskot, .musuh { overflow: visible; }
 
+/* ---------- animasi maskot (halus, "napas" santai) ---------- */
+.maskot { transform-origin: 50% 96%; animation: maskot-napas 3.4s ease-in-out infinite; will-change: transform; }
+@keyframes maskot-napas {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  50%      { transform: translateY(-1.1cqw) scale(0.985, 1.02) rotate(-0.8deg); }
+}
+/* kedip: seluruh mata menutup sebentar */
+.mata-kedip { transform-box: fill-box; transform-origin: center; animation: maskot-kedip 4.6s infinite; }
+@keyframes maskot-kedip {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95.5%         { transform: scaleY(0.08); }
+}
+/* pupil melirik kiri-kanan */
+.pupil { animation: maskot-lirik 7s ease-in-out infinite; }
+@keyframes maskot-lirik {
+  0%, 18%, 100% { transform: translate(0, 0); }
+  28%, 48%      { transform: translate(-2.2px, 0.6px); }
+  60%, 82%      { transform: translate(2.2px, -0.4px); }
+}
+/* tangan kanan melambai pelan (bertumpu di bahu) */
+.tangan-kanan { transform-origin: 146px 112px; animation: maskot-lambai 2.6s ease-in-out infinite; }
+@keyframes maskot-lambai {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-9deg); }
+}
+/* tangan kiri bergoyang tipis, ransel ikut mengayun */
+.tangan-kiri { transform-origin: 40px 150px; animation: maskot-ayun 3.4s ease-in-out infinite; }
+@keyframes maskot-ayun {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(4deg); }
+}
+.ransel-ayun { transform-origin: 30px 130px; animation: maskot-ransel 3.4s ease-in-out infinite; animation-delay: .25s; }
+@keyframes maskot-ransel {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+
 /* ---------- navigasi bawah ---------- */
 .navigasi {
   left: 4.75cqw; top: 158.6cqw; width: 90.5cqw; height: 23cqw;
@@ -147,7 +184,10 @@ body {
 .navigasi button.aktif { background: #cfe3fa; color: #1b5cc2; font-weight: 600; }
 .navigasi button:focus-visible { outline: 0.5cqw solid #1d5fc4; }
 
-@media (prefers-reduced-motion: reduce) { .tombol { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tombol { transition: none; }
+  .maskot, .mata-kedip, .pupil, .tangan-kanan, .tangan-kiri, .ransel-ayun { animation: none; }
+}
 `
 
 /* ===== TOMBOL ===== */
@@ -405,7 +445,7 @@ function Papan() {
   )
 }
 
-/* ===== MASKOT SEGITIGA ===== */
+/* ===== MASKOT SEGITIGA (beranimasi) ===== */
 function Maskot() {
   return (
     <svg viewBox="0 0 176 208" className="maskot" aria-label="Maskot segitiga berpetualang">
@@ -418,12 +458,12 @@ function Maskot() {
         </linearGradient>
       </defs>
       {/* ransel */}
-      <g transform="rotate(-12 30 100)">
+      <g className="ransel-ayun"><g transform="rotate(-12 30 100)">
         <rect x="6" y="64" width="48" height="70" rx="15" fill="url(#ransel)" stroke="#12378a" strokeWidth="2.5" />
         <rect x="12" y="98" width="30" height="24" rx="7" fill="#2d6ad6" stroke="#12378a" strokeWidth="2" />
         <rect x="14" y="70" width="26" height="6" rx="3" fill="#6aa4f5" opacity=".6" />
         <circle cx="26" cy="90" r="4.5" fill="#f4c542" stroke="#b88a10" strokeWidth="1.5" />
-      </g>
+      </g></g>
       {/* kaki */}
       <path d="M68 150 Q64 166 56 176" stroke="#3b3537" strokeWidth="9" strokeLinecap="round" fill="none" />
       <path d="M108 150 Q122 162 130 170" stroke="#3b3537" strokeWidth="9" strokeLinecap="round" fill="none" />
@@ -438,22 +478,30 @@ function Maskot() {
       <path d="M32 106 Q60 98 68 132" stroke="#1f56b8" strokeWidth="9" strokeLinecap="round" fill="none" />
       <path d="M32 106 Q60 98 68 132" stroke="#12378a" strokeWidth="1.5" strokeLinecap="round" fill="none" opacity=".6" />
       {/* wajah */}
-      <ellipse cx="90" cy="100" rx="14" ry="18" fill="#fff" stroke="#2a2a2a" strokeWidth="2" />
-      <ellipse cx="126" cy="100" rx="14" ry="18" fill="#fff" stroke="#2a2a2a" strokeWidth="2" />
-      <ellipse cx="93" cy="104" rx="9" ry="12" fill="#1b1b1b" />
-      <ellipse cx="123" cy="104" rx="9" ry="12" fill="#1b1b1b" />
-      <circle cx="95.5" cy="98" r="3.6" fill="#fff" /><circle cx="125.5" cy="98" r="3.6" fill="#fff" />
-      <circle cx="91" cy="108" r="1.6" fill="#fff" /><circle cx="121" cy="108" r="1.6" fill="#fff" />
+      <g className="mata-kedip">
+        <ellipse cx="90" cy="100" rx="14" ry="18" fill="#fff" stroke="#2a2a2a" strokeWidth="2" />
+        <ellipse cx="126" cy="100" rx="14" ry="18" fill="#fff" stroke="#2a2a2a" strokeWidth="2" />
+        <g className="pupil">
+          <ellipse cx="93" cy="104" rx="9" ry="12" fill="#1b1b1b" />
+          <ellipse cx="123" cy="104" rx="9" ry="12" fill="#1b1b1b" />
+          <circle cx="95.5" cy="98" r="3.6" fill="#fff" /><circle cx="125.5" cy="98" r="3.6" fill="#fff" />
+          <circle cx="91" cy="108" r="1.6" fill="#fff" /><circle cx="121" cy="108" r="1.6" fill="#fff" />
+        </g>
+      </g>
       <circle cx="72" cy="124" r="8" fill="#ff8f5a" opacity=".55" />
       <circle cx="142" cy="124" r="8" fill="#ff8f5a" opacity=".55" />
       <path d="M98 122 Q108 148 124 122 Z" fill="#e7323a" stroke="#7a1a1a" strokeWidth="2.2" strokeLinejoin="round" />
       <path d="M103 134 Q110 130 118 134 Q111 142 103 134Z" fill="#ff8a8f" />
       {/* tangan kiri (depan ransel) & kanan (mengepal) */}
-      <path d="M40 150 Q30 150 30 142" stroke="#f0b90d" strokeWidth="10" strokeLinecap="round" fill="none" />
-      <circle cx="34" cy="148" r="12" fill="#ffd428" stroke="#d99a00" strokeWidth="2.2" />
-      <path d="M146 112 Q160 100 162 90" stroke="#f0b90d" strokeWidth="10" strokeLinecap="round" fill="none" />
-      <circle cx="164" cy="86" r="12" fill="#ffd428" stroke="#d99a00" strokeWidth="2.2" />
-      <path d="M158 84 h12 M160 90 h10" stroke="#d99a00" strokeWidth="1.5" strokeLinecap="round" />
+      <g className="tangan-kiri">
+        <path d="M40 150 Q30 150 30 142" stroke="#f0b90d" strokeWidth="10" strokeLinecap="round" fill="none" />
+        <circle cx="34" cy="148" r="12" fill="#ffd428" stroke="#d99a00" strokeWidth="2.2" />
+      </g>
+      <g className="tangan-kanan">
+        <path d="M146 112 Q160 100 162 90" stroke="#f0b90d" strokeWidth="10" strokeLinecap="round" fill="none" />
+        <circle cx="164" cy="86" r="12" fill="#ffd428" stroke="#d99a00" strokeWidth="2.2" />
+        <path d="M158 84 h12 M160 90 h10" stroke="#d99a00" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
     </svg>
   )
 }
