@@ -583,6 +583,14 @@ const gayaPeta = `
 .pu i, .pu b { position: absolute; display: block; }
 .pu b { inset: 22% 4% 0 4%; background: linear-gradient(#9a6b3f, #5f3b20); clip-path: polygon(0 0, 100% 0, 90% 50%, 62% 100%, 46% 82%, 14% 52%); }
 .pu i { inset: 0 0 38% 0; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #9be35c, #4aa83a); box-shadow: inset 0 -1cqw 0 #3b8f32; }
+.profil-mini { left: 3cqw; top: 3.2cqw; width: 29cqw; height: 9.6cqw; gap: 1.4cqw; padding: 0 1.6cqw 0 .9cqw; border-radius: 3.6cqw; }
+.profil-mini .avatar { width: 7.6cqw; height: 7.6cqw; border-width: .5cqw; }
+.profil-mini .profil-info small { font-size: 1.8cqw; }
+.profil-mini .profil-info strong { font-size: 2.8cqw; }
+.profil-mini .xp { height: 1.4cqw; margin: .4cqw 0 .3cqw; }
+.nl { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 3.7cqw; line-height: 1;
+  border: .75cqw solid #c3cfdf; background: radial-gradient(circle at 38% 28%, #5b7396, #2b405f 55%, #1b2c47); box-shadow: 0 .8cqw 0 #14233b, 0 1.6cqw 1.8cqw rgba(15,40,90,.35); text-shadow: 0 .3cqw 0 rgba(0,0,0,.35); pointer-events: none; }
+.nl svg { width: 2.4cqw; margin-bottom: .3cqw; }
 .misi-mini { left: 74.5cqw; top: 14.2cqw; width: 23.5cqw; height: 10.6cqw; gap: 1cqw; padding: 0 1cqw 0 1.3cqw; border-radius: 2.6cqw; }
 .misi-mini .misi-ikon { width: 3.6cqw; }
 .misi-mini .misi-teks b { font-size: 1.85cqw; }
@@ -639,6 +647,10 @@ function Alur({ layar, ke }: { layar: string; ke: Ke }) {
         <img src={GAMBAR_BANNER} alt="Peta Petualangan - Jelajahi Dunia, Temukan Bentuknya!" draggable={false} style={{ position: 'absolute', ...m(131, 71, 232, 66), pointerEvents: 'none', filter: 'drop-shadow(0 .8cqw 1cqw rgba(18,60,120,.28))' }} />
         <button style={{ position: 'absolute', background: 'none', ...m(38, 146, 195, 48) }} onClick={() => ke('pulau')} aria-label="Pulau Bentuk" />
         <button style={{ position: 'absolute', background: 'none', borderRadius: '50%', ...m(58, 218, 44, 44) }} onClick={() => ke('detail')} aria-label="Level 1" />
+        {/* nomor level 1-27: pulau 1 = 1-3, pulau 2 = 4-9, pulau 3 = 10-15, pulau 4 = 16-21, pulau 5 = 22-27 (lencana digambar di atas gambar peta) */}
+        {([[4, 620, 573, 74], [5, 695, 608, 74], [6, 790, 613, 74], [7, 587, 662, 74], [8, 710, 688, 74], [9, 830, 688, 74], [10, 168, 893, 74], [11, 285, 893, 74], [12, 395, 907, 74], [13, 176, 988, 74], [14, 274, 983, 74], [15, 376, 982, 74], [16, 629, 1025, 74], [17, 731, 1043, 74], [18, 834, 1032, 74], [19, 652, 1101, 74], [20, 756, 1107, 74], [21, 850, 1100, 74], [22, 386, 1334, 74], [23, 472, 1342, 74], [24, 562, 1341, 74], [25, 392, 1405, 74], [26, 478, 1411, 74], [27, 568, 1410, 74]] as [number, number, number, number][]).map(([n, x, y, d]) => (
+          <div key={n} className="nl" aria-label={'Level ' + n + ' terkunci'} style={{ left: (x - d / 2) / 9.41 + 'cqw', top: (y - d / 2 - (d > 70 ? 6 : 0)) / 9.41 + 'cqw', width: d / 9.41 + 'cqw', height: d / 9.41 + 'cqw' }}><Gm /><span>{n}</span></div>
+        ))}
         <div className="kartu" style={{ position: 'absolute', ...m(12, 709, 139, 60), display: 'flex', alignItems: 'center', gap: '2cqw', padding: '0 2cqw', borderRadius: '3cqw' }}>
           <svg viewBox="0 0 40 36" style={{ width: '9cqw' }}><rect x="3" y="14" width="34" height="20" rx="3" fill="#2f8cf0" stroke="#12378a" strokeWidth="2" /><path d="M3 18 Q20 -4 37 18Z" fill="#4aa0ff" stroke="#12378a" strokeWidth="2" /><rect x="16" y="18" width="8" height="8" rx="2" fill="#ffc72a" /></svg>
           <div style={{ flex: 1, fontSize: '2.4cqw', lineHeight: 1.2 }}><b>Koleksi Bentuk</b><div style={{ height: '1.6cqw', background: '#d4e2f3', borderRadius: '1cqw', margin: '.6cqw 0' }}><i style={{ display: 'block', width: '33%', height: '100%', background: '#54c93a', borderRadius: '1cqw' }} /></div>8/24</div>
@@ -659,14 +671,13 @@ function Alur({ layar, ke }: { layar: string; ke: Ke }) {
         <svg viewBox="0 0 88 40" style={{ position: 'absolute', ...a(6, 75, 88, 40) }}><polyline points="30,10 52,14 78,6 14,32 38,34 76,30" fill="none" stroke="#fff" strokeWidth=".6" strokeDasharray="1.6 1.6" /></svg>
         <div style={{ position: 'absolute', ...a(26, 62, 34, 6), display: 'flex', gap: '1cqw' }}><Bin s={6} /><Bin s={6} /><Bin s={6} on={false} /></div>
         <Nd n={1} k="b" st={a(30, 70, 11, 11)} x={() => ke('detail')} /><Nd n={2} k="g" st={a(56, 82, 10, 10)} /><Nd n={3} k="g" st={a(80, 76, 10, 10)} />
-        <Nd n={4} st={a(14, 112, 10, 10)} /><Nd n={5} st={a(50, 116, 10, 10)} /><Nd n={6} st={a(76, 112, 10, 10)} />
         <Mas st={a(36, 72, 17, 19)} />
         <div className="kartu" style={{ position: 'absolute', ...a(6, 132, 88, 20), padding: '2cqw 3cqw' }}>
           <b style={{ fontSize: '3.4cqw' }}>Hadiah Dunia</b>
           <div style={{ display: 'flex', alignItems: 'center', gap: '2cqw', marginTop: '1cqw' }}>
             {[<Seg />, <Per />, <Lin />].map((s, i) => <div key={i} style={{ width: '7cqw', height: '7cqw' }}>{s}</div>)}
-            <div style={{ flex: 1, height: '2cqw', background: '#d4e2f3', borderRadius: '1cqw' }}><i style={{ display: 'block', width: '16%', height: '100%', background: '#4aa0ff', borderRadius: '1cqw' }} /></div>
-            <span style={{ fontSize: '2.8cqw' }}>1/6</span>
+            <div style={{ flex: 1, height: '2cqw', background: '#d4e2f3', borderRadius: '1cqw' }}><i style={{ display: 'block', width: '33%', height: '100%', background: '#4aa0ff', borderRadius: '1cqw' }} /></div>
+            <span style={{ fontSize: '2.8cqw' }}>1/3</span>
           </div>
         </div>
       </>
@@ -788,7 +799,7 @@ function App() {
       {(layar === 'beranda' || layar === 'peta' || layar === 'pulau') && (<>
       {/* bar atas */}
       <header className="bar-atas">
-        <div className="profil panel-gelap">
+        <div className={layar === 'peta' ? 'profil panel-gelap profil-mini' : 'profil panel-gelap'}>
           <svg className="avatar" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r="24" fill="#7fd6a6" />
             <path d="M6 46 Q24 28 42 46Z" fill="#2f6fd6" />
