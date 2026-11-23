@@ -177,13 +177,13 @@ const suara = (() => {
    ===================================================================== */
  
 const gaya = `
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap');
  
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; }
 body {
   background: radial-gradient(circle at 50% 30%, #3b4a6b, #151c2e);
-  font-family: 'Fredoka', system-ui, sans-serif;
+  font-family: 'Nunito', system-ui, sans-serif;
   display: block; place-items: initial;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -197,7 +197,7 @@ body {
   margin: 0 auto;
   overflow: hidden;
   container-type: inline-size;
-  color: #17306b;
+  color: #2a1b63;
   user-select: none;
   background: #5db4ee;
 }
@@ -212,9 +212,9 @@ body {
    Tanpa ini profil, bintang, berlian, dan pengaturan tertimpa latar SVG (tidak terlihat). */
 .profil, .mata-uang, .pengaturan { position: absolute; z-index: 5; }
 .panel-gelap {
-  background: linear-gradient(#1b4a94, #0f3170);
-  box-shadow: 0 0.5cqw 0 #081f4a, inset 0 0.25cqw 0 rgba(255,255,255,.18), 0 1.2cqw 2cqw rgba(8,30,70,.3);
-  border: 0.375cqw solid #0b2a60;
+  background: linear-gradient(#4a34a8, #2d1f6e);
+  box-shadow: 0 0.5cqw 0 #1a1042, inset 0 0.25cqw 0 rgba(255,255,255,.18), 0 1.2cqw 2cqw rgba(8,30,70,.3);
+  border: 0.375cqw solid #1a1042;
 }
 .profil {
   left: 4cqw; top: 4.25cqw; width: 36.75cqw; height: 12.5cqw;
@@ -223,9 +223,9 @@ body {
 }
 .avatar { width: 10.25cqw; height: 10.25cqw; border-radius: 50%; border: 0.7cqw solid #fff; flex: none; box-shadow: 0 0.4cqw 0.8cqw rgba(0,0,0,.3); }
 .profil-info { flex: 1; line-height: 1.05; }
-.profil-info small { display: block; font-size: 2.25cqw; font-weight: 500; color: #8fd8e8; }
+.profil-info small { display: block; font-size: 2.25cqw; font-weight: 500; color: #ffc9a8; }
 .profil-info strong { display: block; font-size: 3.5cqw; font-weight: 700; letter-spacing: .1cqw; }
-.xp { height: 1.9cqw; margin: 0.6cqw 0 0.5cqw; background: #08224f; border-radius: 1.5cqw; overflow: hidden; box-shadow: inset 0 0.25cqw 0.4cqw rgba(0,0,0,.45); }
+.xp { height: 1.9cqw; margin: 0.6cqw 0 0.5cqw; background: #1a1042; border-radius: 1.5cqw; overflow: hidden; box-shadow: inset 0 0.25cqw 0.4cqw rgba(0,0,0,.45); }
 .xp span { display: block; height: 100%; background: linear-gradient(#a6f27a, #54c93a); border-radius: 1.5cqw; }
  
 .mata-uang {
@@ -257,24 +257,24 @@ body {
 .misi {
   left: 60.5cqw; top: 15.5cqw; width: 35.25cqw; height: 14cqw;
   display: flex; align-items: center; gap: 1.5cqw; padding: 0 1.5cqw 0 2cqw;
-  background: linear-gradient(#ffffff, #eef5fc); border-radius: 3.5cqw; text-align: left;
-  color: #17306b;
+  background: linear-gradient(#ffffff, #f6f1ff); border-radius: 3.5cqw; text-align: left;
+  color: #2a1b63;
   box-shadow: 0 0.5cqw 0 rgba(120,160,205,.55), 0 1.5cqw 3cqw rgba(20,60,120,.18);
 }
 .misi-ikon { width: 5.5cqw; flex: none; }
 .misi-teks { flex: 1; line-height: 1.15; }
 .misi-teks b { display: block; font-size: 2.6cqw; font-weight: 600; }
-.misi-teks span { display: block; font-size: 2.05cqw; font-weight: 400; color: #4a5f86; margin-top: 0.3cqw; }
+.misi-teks span { display: block; font-size: 2.05cqw; font-weight: 400; color: #6d6396; margin-top: 0.3cqw; }
 .misi-progres { display: flex; align-items: center; gap: 1.25cqw; margin-top: 1.1cqw; }
-.misi-progres .bar { flex: 1; height: 1.7cqw; background: #d4e2f3; border-radius: 1.5cqw; overflow: hidden; }
+.misi-progres .bar { flex: 1; height: 1.7cqw; background: #e4dcf6; border-radius: 1.5cqw; overflow: hidden; }
 .misi-progres i { display: block; height: 100%; background: linear-gradient(#a6f27a, #54c93a); border-radius: 1.5cqw; }
-.misi-progres em { font-style: normal; font-size: 2cqw; color: #4a5f86; }
+.misi-progres em { font-style: normal; font-size: 2cqw; color: #6d6396; }
 .panah { width: 2.5cqw; height: 3.5cqw; flex: none; }
  
 /* ---------- logo ---------- */
 .logo { left: 0; top: 28cqw; width: 100cqw; }
 .logo svg { width: 100%; height: auto; overflow: visible; }
-.logo text { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700; }
+.logo text { font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; }
  
 /* ---------- tombol ---------- */
 .aksi { left: 22.25cqw; top: 81.3cqw; width: 55.75cqw; height: 15cqw; }
@@ -285,7 +285,7 @@ body {
   border: 0.75cqw solid #f29a12 !important;
   border-radius: 7.5cqw;
   box-shadow: 0 1.1cqw 0 #c27006, inset 0 0.5cqw 0 rgba(255,255,255,.55), 0 2.5cqw 3cqw rgba(0,0,0,.2);
-  color: #14306e; font-size: 5.1cqw; font-weight: 700;
+  color: #2a1b63; font-size: 5.1cqw; font-weight: 700;
   transition: transform .12s, box-shadow .12s;
 }
 .tombol:active { transform: translateY(0.9cqw); box-shadow: 0 0.2cqw 0 #c27006, inset 0 0.5cqw 0 rgba(255,255,255,.55); }
@@ -348,17 +348,17 @@ body {
   left: 4.75cqw; top: 158.6cqw; width: 90.5cqw; height: 23cqw;
   display: flex; justify-content: space-around; align-items: flex-start;
   padding: 2.5cqw 1.5cqw 0;
-  background: linear-gradient(#f9fbfe, #eaf1f9);
+  background: linear-gradient(#fcfaff, #efe9fb);
   border-radius: 7cqw 7cqw 0 0;
   box-shadow: 0 -0.6cqw 3cqw rgba(0,0,0,.14), inset 0 0.3cqw 0 #fff;
 }
 .navigasi button {
   width: 16.5cqw; height: 12.5cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5cqw;
-  background: transparent; color: #3b5ea0; border-radius: 4cqw; padding: 0;
+  background: transparent; color: #7466b0; border-radius: 4cqw; padding: 0;
   font-size: 2.6cqw; font-weight: 500;
 }
 .navigasi button svg { width: 7cqw; height: 7cqw; }
-.navigasi button.aktif { background: #cfe3fa; color: #1b5cc2; font-weight: 600; }
+.navigasi button.aktif { background: #e3d8ff; color: #5b3fc4; font-weight: 600; }
 .navigasi button:focus-visible { outline: 0.5cqw solid #1d5fc4; }
  
 @media (prefers-reduced-motion: reduce) {
@@ -374,7 +374,7 @@ function Tombol({ children = 'Mulai Petualangan', onClick }: TombolProps) {
   return (
     <button className="tombol" onClick={onClick}>
       <svg className="tombol-ikon" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M11 5 L42 24 L11 43 Z" fill="#fff" stroke="#14306e" strokeWidth="4.5" strokeLinejoin="round" />
+        <path d="M11 5 L42 24 L11 43 Z" fill="#fff" stroke="#2a1b63" strokeWidth="4.5" strokeLinejoin="round" />
       </svg>
       <span>{children}</span>
     </button>
@@ -388,9 +388,9 @@ function Logo() {
       <svg viewBox="0 0 400 212" role="img" aria-label="Petualangan Bangun Datar">
         <defs>
           <linearGradient id="kuningJudul" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff07a" />
-            <stop offset=".5" stopColor="#ffc928" />
-            <stop offset="1" stopColor="#ff9f0f" />
+            <stop offset="0" stopColor="#ffe066" />
+            <stop offset=".5" stopColor="#ffd23f" />
+            <stop offset="1" stopColor="#ffc400" />
           </linearGradient>
           <linearGradient id="kuningBentuk" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#ffe45a" />
@@ -439,22 +439,22 @@ function Logo() {
         {/* "Petualangan" */}
         <g transform="rotate(2.5 200 100)">
           <text x="200" y="124" textAnchor="middle" fontSize="42" textLength="236" lengthAdjust="spacingAndGlyphs"
-            fill="#071a45" stroke="#071a45" strokeWidth="13" strokeLinejoin="round" transform="translate(0 4)">Petualangan</text>
+            fill="#1d1b3a" stroke="#1d1b3a" strokeWidth="13" strokeLinejoin="round" transform="translate(0 4)">Petualangan</text>
           <text x="200" y="124" textAnchor="middle" fontSize="42" textLength="236" lengthAdjust="spacingAndGlyphs"
-            fill="#fff" stroke="#14306e" strokeWidth="9" strokeLinejoin="round" paintOrder="stroke fill">Petualangan</text>
+            fill="#fff" stroke="#1d1b3a" strokeWidth="9" strokeLinejoin="round" paintOrder="stroke fill">Petualangan</text>
         </g>
  
         {/* "Bangun Datar" */}
         <g transform="rotate(2.5 200 150)">
           <text x="200" y="170" textAnchor="middle" fontSize="54" textLength="290" lengthAdjust="spacingAndGlyphs"
-            fill="#071a45" stroke="#071a45" strokeWidth="14" strokeLinejoin="round" transform="translate(0 5)">Bangun Datar</text>
+            fill="#1d1b3a" stroke="#1d1b3a" strokeWidth="14" strokeLinejoin="round" transform="translate(0 5)">Bangun Datar</text>
           <text x="200" y="170" textAnchor="middle" fontSize="54" textLength="290" lengthAdjust="spacingAndGlyphs"
-            fill="url(#kuningJudul)" stroke="#14306e" strokeWidth="10" strokeLinejoin="round" paintOrder="stroke fill">Bangun Datar</text>
+            fill="url(#kuningJudul)" stroke="#1d1b3a" strokeWidth="10" strokeLinejoin="round" paintOrder="stroke fill">Bangun Datar</text>
         </g>
  
         {/* pita slogan */}
         <path d="M91 186 Q205 160 314 182 L306 204 Q205 186 100 206Z" fill="#0d2a66" transform="translate(0 3)" />
-        <path d="M91 186 Q205 160 314 182 L306 204 Q205 186 100 206Z" fill="#1b4aa8" stroke="#0f2a63" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M91 186 Q205 160 314 182 L306 204 Q205 186 100 206Z" fill="#ff5d5d" stroke="#1d1b3a" strokeWidth="2" strokeLinejoin="round" />
         <text fontSize="13.5" fontWeight="600" fill="#fff" style={{ fontWeight: 600 }}>
           <textPath href="#lengkung" startOffset="50%" textAnchor="middle">Jelajahi Dunia, Temukan Bentuknya!</textPath>
         </text>
@@ -469,10 +469,11 @@ function Latar() {
     <svg className="latar" viewBox="0 0 400 711" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1f86e6" />
-          <stop offset=".5" stopColor="#74bff2" />
-          <stop offset="1" stopColor="#d6f0ff" />
+          <stop offset="0" stopColor="#35c5e8" />
+          <stop offset=".5" stopColor="#8fdff0" />
+          <stop offset="1" stopColor="#fff3b0" />
         </linearGradient>
+        <radialGradient id="matahari"><stop offset="0" stopColor="#fff3c4" stopOpacity=".95" /><stop offset=".35" stopColor="#ffb07a" stopOpacity=".55" /><stop offset="1" stopColor="#ff8a7a" stopOpacity="0" /></radialGradient>
         <linearGradient id="rumput" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8be04f" />
           <stop offset="1" stopColor="#3b9a35" />
@@ -499,6 +500,10 @@ function Latar() {
       </defs>
  
       <rect width="400" height="711" fill="url(#langit)" />
+      <circle cx="318" cy="326" r="40" fill="#ffd23f" stroke="#1d1b3a" strokeWidth="4" />
+      <g stroke="#1d1b3a" strokeWidth="2.5" strokeLinejoin="round" className="kunang">
+        <path d="M34 36 L44 54 L24 54Z" fill="#ff5d5d" /><circle cx="130" cy="26" r="7" fill="#ffd23f" /><rect x="236" y="22" width="14" height="14" rx="2" fill="#9b5de5" transform="rotate(18 243 29)" /><path d="M352 40 L362 58 L342 58Z" fill="#3ddc97" /><circle cx="378" cy="104" r="5" fill="#fff" />
+      </g>
  
       {/* awan (bayangan + isi) */}
       <g fill="#cfe6f8" opacity=".9">
@@ -515,10 +520,10 @@ function Latar() {
       </g>
  
       {/* gunung jauh */}
-      <path d="M0 380 L48 298 L92 362 L132 328 L176 404 L196 436 V480 H0Z" fill="#86afd0" />
-      <path d="M48 298 L66 326 L50 340 L34 330Z" fill="#b8d3e8" />
-      <path d="M190 446 L248 372 L284 408 L322 352 L364 408 L400 380 V480 H190Z" fill="#9cc3de" />
-      <path d="M322 352 L338 376 L324 386 L308 376Z" fill="#c4dcec" />
+      <path d="M0 380 L48 298 L92 362 L132 328 L176 404 L196 436 V480 H0Z" fill="#6f8cff" />
+      <path d="M48 298 L66 326 L50 340 L34 330Z" fill="#ffffff" />
+      <path d="M190 446 L248 372 L284 408 L322 352 L364 408 L400 380 V480 H190Z" fill="#9db2ff" />
+      <path d="M322 352 L338 376 L324 386 L308 376Z" fill="#ffffff" />
       <path d="M0 440 Q100 410 200 440 T400 430 V480 H0Z" fill="#b9dcc4" opacity=".6" />
  
       {/* tebing kiri */}
@@ -614,8 +619,8 @@ function Papan() {
         <path d="M2 6 H96 L103 32 L96 58 H2Z" fill="url(#kayu)" stroke="#8a5a2b" strokeWidth="2.5" strokeLinejoin="round" />
         <path d="M6 20 H92 M6 44 H90" stroke="#b9833f" strokeWidth="1.2" opacity=".7" />
         <circle cx="10" cy="12" r="1.8" fill="#6b4220" /><circle cx="10" cy="52" r="1.8" fill="#6b4220" />
-        <text x="48" y="27" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#fff8e8" style={{ fontFamily: 'Fredoka, sans-serif' }}>Kenali</text>
-        <text x="46" y="45" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#fff8e8" style={{ fontFamily: 'Fredoka, sans-serif' }}>Bangun Datar</text>
+        <text x="48" y="27" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#fff8e8" style={{ fontFamily: 'Nunito, sans-serif' }}>Kenali</text>
+        <text x="46" y="45" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#fff8e8" style={{ fontFamily: 'Nunito, sans-serif' }}>Bangun Datar</text>
         <path d="M88 28 L94 34 L88 40" stroke="#fff8e8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </g>
     </svg>
@@ -754,8 +759,8 @@ const gayaPeta = `
   background: radial-gradient(ellipse at 15% 22%, #fffc 0 7%, #fff0 8%), radial-gradient(ellipse at 88% 48%, #fffc 0 8%, #fff0 9%), radial-gradient(ellipse at 10% 70%, #fffc 0 7%, #fff0 8%), linear-gradient(#5db4ee, #a9dcf8 55%, #e4f4ff); }
 .kay { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 700; text-shadow: 0 .4cqw 0 #6b4220;
   background: linear-gradient(#e0a460, #b97a3a); border: .6cqw solid #8a5a2b; border-radius: 2.5cqw; box-shadow: 0 .9cqw 0 #6b4220; }
-.bir { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; background: linear-gradient(#2f6fd6, #1b4aa8); border: .5cqw solid #0f2a63; border-radius: 2cqw; box-shadow: 0 .6cqw 0 #0b2a60; }
-.kartu { background: linear-gradient(#fff, #f1f7fd); border-radius: 4cqw; box-shadow: 0 .9cqw 0 #b8d0ec, 0 2cqw 3cqw rgba(20,60,120,.2); color: #17306b; }
+.bir { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; background: linear-gradient(#6a4be0, #5b3fc4); border: .5cqw solid #2a1b63; border-radius: 2cqw; box-shadow: 0 .6cqw 0 #1a1042; }
+.kartu { background: linear-gradient(#fff, #f4efff); border-radius: 4cqw; box-shadow: 0 .9cqw 0 #cbbdf0, 0 2cqw 3cqw rgba(20,60,120,.2); color: #2a1b63; }
 .bt { border-radius: 50% !important; background: radial-gradient(circle at 35% 30%, #5ab4ff, #1769d6); border: .6cqw solid #fff !important; box-shadow: 0 .6cqw 0 #0d3f94; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
 .bt svg { width: 55%; height: 55%; }
 .pil { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; color: #fff; font-weight: 600; font-size: 3.4cqw; border-radius: 3.5cqw; }
@@ -783,12 +788,12 @@ const gayaPeta = `
 .misi-mini .misi-progres .bar { height: 1.1cqw; }
 .misi-mini .misi-progres em { font-size: 1.4cqw; }
 .misi-mini .panah { width: 1.6cqw; height: 2.4cqw; }
-.opsi { display: flex; align-items: center; gap: 3cqw; padding: 0 4cqw; border-radius: 3cqw; font-weight: 600; font-size: 4cqw; text-align: left; color: #17306b; border: .5cqw solid transparent !important; box-shadow: 0 .6cqw 0 rgba(0,0,0,.12); }
+.opsi { display: flex; align-items: center; gap: 3cqw; padding: 0 4cqw; border-radius: 3cqw; font-weight: 600; font-size: 4cqw; text-align: left; color: #2a1b63; border: .5cqw solid transparent !important; box-shadow: 0 .6cqw 0 rgba(0,0,0,.12); }
 .opsi svg { width: 6cqw; height: 6cqw; flex: none; }
-.chip { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; background: #fff; border-radius: 3cqw; font-size: 3.2cqw; font-weight: 500; box-shadow: 0 .5cqw 0 #b8d0ec; color: #17306b; }
+.chip { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; background: #fff; border-radius: 3cqw; font-size: 3.2cqw; font-weight: 500; box-shadow: 0 .5cqw 0 #cbbdf0; color: #2a1b63; }
 .chip svg { width: 4.5cqw; height: 4.5cqw; }
 .tbl-hijau { background: linear-gradient(#7ee35a, #3bb03a) !important; border-color: #258a2a !important; box-shadow: 0 1cqw 0 #1c6e20 !important; color: #fff !important; }
-.tbl-putih { background: #fff !important; border-color: #cfe0f4 !important; box-shadow: 0 .8cqw 0 #b8d0ec !important; font-size: 4cqw !important; }
+.tbl-putih { background: #fff !important; border-color: #ddd2f6 !important; box-shadow: 0 .8cqw 0 #cbbdf0 !important; font-size: 4cqw !important; }
 `
  
 /* ----- ikon kecil ----- */
@@ -801,13 +806,14 @@ const Bin = ({ on = true, s = 7 }) => (
     <path d="M12 1.8 L15.2 8.6 L22.4 9.4 L17 14.4 L18.6 21.7 L12 18 L5.4 21.7 L7 14.4 L1.6 9.4 L8.8 8.6Z" fill={on ? '#ffc928' : '#aab6c6'} stroke={on ? '#d98a00' : '#7d8ba0'} strokeWidth="1.6" strokeLinejoin="round" />
   </svg>
 )
-const Koin = () => <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc928" stroke="#d98a00" strokeWidth="2" /><circle cx="12" cy="12" r="5.5" fill="none" stroke="#f0a30c" strokeWidth="1.6" /></svg>
+const Koin = () => <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#1d1b3a" strokeWidth="2" /><circle cx="12" cy="12" r="5.5" fill="none" stroke="#1d1b3a" strokeWidth="1.6" /></svg>
 const Gm = () => <svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="2" fill="#dfe6ef" /><path d="M3.5 6 V4 A2.5 2.5 0 0 1 8.5 4 V6" fill="none" stroke="#dfe6ef" strokeWidth="1.6" /></svg>
 const Panah = ({ r = 0 }) => <svg viewBox="0 0 24 24" style={{ transform: `rotate(${r}deg)` }}><path d="M14 5 L7 12 L14 19" stroke="#fff" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
 const Mas = ({ st }: { st: object }) => (
   <svg viewBox="0 0 100 110" className="abs" style={{ position: 'absolute', filter: 'drop-shadow(0 1.2cqw .8cqw rgba(30,60,20,.3))', ...st }}>
-    <rect x="2" y="48" width="26" height="40" rx="9" fill="#2f72dc" stroke="#12378a" strokeWidth="2" />
-    <path d="M50 8 L10 92 H90Z" fill="#ffd428" stroke="#ffd428" strokeWidth="12" strokeLinejoin="round" />
+    <rect x="2" y="48" width="26" height="40" rx="9" fill="#3a5bff" stroke="#1d1b3a" strokeWidth="2" />
+    <path d="M50 8 L10 92 H90Z" fill="#1d1b3a" stroke="#1d1b3a" strokeWidth="19" strokeLinejoin="round" />
+      <path d="M50 8 L10 92 H90Z" fill="#ffd428" stroke="#ffd428" strokeWidth="12" strokeLinejoin="round" />
     <path d="M50 8 L10 92 H40Z" fill="#e8a400" opacity=".3" />
     <ellipse cx="42" cy="58" rx="8" ry="10" fill="#fff" stroke="#222" strokeWidth="1.5" /><ellipse cx="64" cy="58" rx="8" ry="10" fill="#fff" stroke="#222" strokeWidth="1.5" />
     <circle cx="44" cy="61" r="5" fill="#1b1b1b" /><circle cx="66" cy="61" r="5" fill="#1b1b1b" />
@@ -1470,19 +1476,19 @@ const gayaGame = `
 .tirai { inset: 0; background: rgba(8,24,60,.62); z-index: 20; }
 
 /* ---------- kuis ---------- */
-.prog { background: #0f3170; border-radius: 2cqw; overflow: hidden; box-shadow: inset 0 .3cqw .5cqw rgba(0,0,0,.4); }
+.prog { background: #2d1f6e; border-radius: 2cqw; overflow: hidden; box-shadow: inset 0 .3cqw .5cqw rgba(0,0,0,.4); }
 .prog i { display: block; height: 100%; background: linear-gradient(#ffd75a, #ff9f0f); border-radius: 2cqw; transition: width .4s; }
-.prog-n { font-weight: 700; font-size: 3.4cqw; color: #fff; text-shadow: 0 .3cqw 0 #0b2a60; }
+.prog-n { font-weight: 700; font-size: 3.4cqw; color: #fff; text-shadow: 0 .3cqw 0 #1a1042; }
 .ilus { flex: 1; min-height: 0; }
 .ilus svg { width: 100%; height: 100%; }
-.ilus-bentuk { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 3cqw; background: linear-gradient(#cfeaff, #eef8ff); border: .6cqw solid #d6e6f8; }
+.ilus-bentuk { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 3cqw; background: linear-gradient(#ffe6d6, #fff6ef); border: .6cqw solid #e2d9f8; }
 .ilus-bentuk svg { height: 88%; width: auto; aspect-ratio: 1; filter: drop-shadow(0 .8cqw 0 rgba(20,60,120,.18)); }
 .opsi:disabled { cursor: default; }
 .opsi:active:not(:disabled), .ubin-g:active:not(:disabled) { transform: translateY(.6cqw); }
 .opsi.benar, .ubin-g.benar { background: linear-gradient(#7ee35a, #3bb03a) !important; border-color: #258a2a !important; color: #fff !important; box-shadow: 0 .9cqw 0 #1c6e20 !important; }
 .opsi.salah, .ubin-g.salah { background: linear-gradient(#ff8f8f, #e04848) !important; border-color: #a82a2a !important; color: #fff !important; box-shadow: 0 .9cqw 0 #8c2020 !important; animation: goyang-salah .45s; }
 .opsi.pudar, .ubin-g.pudar { opacity: .5; }
-.ubin-g { display: flex; align-items: center; justify-content: center; background: #fff; border: .7cqw solid #cfe0f4 !important; border-radius: 4cqw; box-shadow: 0 .9cqw 0 #b8d0ec; padding: 0; }
+.ubin-g { display: flex; align-items: center; justify-content: center; background: #fff; border: .7cqw solid #ddd2f6 !important; border-radius: 4cqw; box-shadow: 0 .9cqw 0 #cbbdf0; padding: 0; }
 .ubin-ik { width: 52%; height: 78%; display: flex; }
 .ubin-ik svg { width: 100%; height: 100%; }
 .ubin-tanda { position: absolute; right: 1.6cqw; top: 1.6cqw; width: 6cqw; height: 6cqw; }
@@ -1492,7 +1498,7 @@ const gayaGame = `
 .hilang { display: inline-flex; animation: hati-pecah .6s ease-out; }
 .sheet { z-index: 10; border-radius: 6cqw 6cqw 0 0; box-shadow: 0 -1cqw 3cqw rgba(8,30,70,.3); animation: naik .3s ease-out; }
 .sheet b.jdl { font-size: 4.5cqw; display: block; line-height: 1.15; }
-.sheet p { font-size: 3cqw; line-height: 1.3; margin-top: .8cqw; color: #2c466f; }
+.sheet p { font-size: 3cqw; line-height: 1.3; margin-top: .8cqw; color: #4a3f80; }
 
 /* ---------- hasil ---------- */
 .bintang-hasil { display: inline-flex; animation: bintang-pop .7s ease-out backwards; }
@@ -1534,7 +1540,7 @@ const jumlahBintang = (k: Kemajuan) => k.bintang.reduce((s, b) => s + b, 0)
 /* ----- ikon kecil ----- */
 const Hati = ({ on = true, s = 5.5 }: { on?: boolean; s?: number }) => (
   <svg viewBox="0 0 24 24" style={{ width: s + 'cqw', height: s + 'cqw' }}>
-    <path d="M12 21.2 C5 15.4 2 12 2 8.4 A5 5 0 0 1 12 6.2 A5 5 0 0 1 22 8.4 C22 12 19 15.4 12 21.2Z" fill={on ? '#ff4d6d' : '#aab6c6'} stroke={on ? '#b8203f' : '#7d8ba0'} strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M12 21.2 C5 15.4 2 12 2 8.4 A5 5 0 0 1 12 6.2 A5 5 0 0 1 22 8.4 C22 12 19 15.4 12 21.2Z" fill={on ? '#ff5d5d' : '#aab6c6'} stroke={on ? '#1d1b3a' : '#7d8ba0'} strokeWidth="1.6" strokeLinejoin="round" />
     {on && <ellipse cx="7.6" cy="8.6" rx="2" ry="1.3" fill="#fff" opacity=".6" transform="rotate(-30 7.6 8.6)" />}
   </svg>
 )
@@ -1575,9 +1581,9 @@ function Ikon({ k }: { k: IkonKey }) {
     case 'jam':
       return (
         <svg viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="16" fill="#fff" stroke="#3b5ea0" strokeWidth="3.2" />
-          <path d="M20 8 V10.5 M20 29.5 V32 M8 20 H10.5 M29.5 20 H32" stroke="#3b5ea0" strokeWidth="2" strokeLinecap="round" />
-          <path d="M20 20 V12 M20 20 L26 23" stroke="#17306b" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="20" cy="20" r="16" fill="#fff" stroke="#7466b0" strokeWidth="3.2" />
+          <path d="M20 8 V10.5 M20 29.5 V32 M8 20 H10.5 M29.5 20 H32" stroke="#7466b0" strokeWidth="2" strokeLinecap="round" />
+          <path d="M20 20 V12 M20 20 L26 23" stroke="#2a1b63" strokeWidth="2.6" strokeLinecap="round" />
           <circle cx="20" cy="20" r="1.8" fill="#e03a52" />
         </svg>
       )
@@ -1626,8 +1632,8 @@ function Ilustrasi({ k }: { k: IkonKey | 'tanya' }) {
       <svg viewBox="0 0 120 80" style={kotak}>
         <rect width="120" height="80" fill="#f6e6c8" /><rect y="66" width="120" height="14" fill="#c99a62" />
         <circle cx="60" cy="36" r="29" fill="#fff" stroke="#8a5a2b" strokeWidth="5" />
-        {Array.from({ length: 12 }, (_, i) => <line key={i} x1="60" y1="11" x2="60" y2={i % 3 === 0 ? 17 : 14} stroke="#3b5ea0" strokeWidth={i % 3 === 0 ? 2.6 : 1.6} strokeLinecap="round" transform={`rotate(${i * 30} 60 36)`} />)}
-        <path d="M60 36 V20 M60 36 L72 42" stroke="#17306b" strokeWidth="3.4" strokeLinecap="round" /><circle cx="60" cy="36" r="2.8" fill="#e03a52" />
+        {Array.from({ length: 12 }, (_, i) => <line key={i} x1="60" y1="11" x2="60" y2={i % 3 === 0 ? 17 : 14} stroke="#7466b0" strokeWidth={i % 3 === 0 ? 2.6 : 1.6} strokeLinecap="round" transform={`rotate(${i * 30} 60 36)`} />)}
+        <path d="M60 36 V20 M60 36 L72 42" stroke="#2a1b63" strokeWidth="3.4" strokeLinecap="round" /><circle cx="60" cy="36" r="2.8" fill="#e03a52" />
       </svg>
     )
   }
@@ -1665,7 +1671,7 @@ function Ilustrasi({ k }: { k: IkonKey | 'tanya' }) {
   }
   if (k === 'roda') {
     return (
-      <svg viewBox="0 0 120 80" style={{ ...kotak, background: 'linear-gradient(#cfeaff,#eef8ff)' }}>
+      <svg viewBox="0 0 120 80" style={{ ...kotak, background: 'linear-gradient(#ffe6d6,#fff6ef)' }}>
         <rect y="70" width="120" height="10" fill="#9bd57a" />
         <path d="M60 41 L78 14 M60 41 L90 41" stroke="#e03a52" strokeWidth="4" strokeLinecap="round" />
         <circle cx="60" cy="41" r="28" fill="none" stroke="#2b3a55" strokeWidth="5.5" />
@@ -1675,7 +1681,7 @@ function Ilustrasi({ k }: { k: IkonKey | 'tanya' }) {
     )
   }
   return (
-    <svg viewBox="0 0 120 80" style={{ ...kotak, background: 'linear-gradient(#cfeaff,#eef8ff)' }}>
+    <svg viewBox="0 0 120 80" style={{ ...kotak, background: 'linear-gradient(#ffe6d6,#fff6ef)' }}>
       <path d="M18 56 L34 24 L50 56Z" fill="none" stroke="#7da2d6" strokeWidth="3" strokeDasharray="4 3" strokeLinejoin="round" />
       <rect x="70" y="26" width="30" height="30" rx="4" fill="none" stroke="#7da2d6" strokeWidth="3" strokeDasharray="4 3" />
       <circle cx="60" cy="40" r="15" fill="#ffc72a" stroke="#d98a00" strokeWidth="3" />
@@ -1689,17 +1695,17 @@ function Penjaga({ jenis }: { jenis: Rintangan['jenis'] }) {
   return (
     <svg viewBox="0 0 56 56">
       {jenis === 'bola' && (<>
-        <circle cx="28" cy="29" r="26" fill="#e03a52" stroke="#8d1630" strokeWidth="2.5" />
+        <circle cx="28" cy="29" r="26" fill="#ff5d5d" stroke="#1d1b3a" strokeWidth="3.2" />
         <ellipse cx="18" cy="15" rx="8" ry="4.5" fill="#fff" opacity=".4" transform="rotate(-25 18 15)" />
         <MataMarah cx={28} cy={31} />
       </>)}
       {jenis === 'kubus' && (<>
-        <rect x="3" y="5" width="50" height="48" rx="7" fill="#2f8cf0" stroke="#1450a8" strokeWidth="2.5" />
+        <rect x="3" y="5" width="50" height="48" rx="7" fill="#3a5bff" stroke="#1d1b3a" strokeWidth="3.2" />
         <path d="M10 5 H46 Q53 5 53 12 V15 H3 V12 Q3 5 10 5Z" fill="#7cc8ff" opacity=".8" />
         <MataMarah cx={28} cy={32} />
       </>)}
       {jenis === 'limas' && (<>
-        <path d="M28 4 L53 52 H3 Z" fill="#7a52e0" stroke="#4c2ea8" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M28 4 L53 52 H3 Z" fill="#9b5de5" stroke="#1d1b3a" strokeWidth="3" strokeLinejoin="round" />
         <path d="M28 12 L14 42" stroke="#c4aeff" strokeWidth="3" strokeLinecap="round" opacity=".6" />
         <MataMarah cx={28} cy={38} s={0.8} />
       </>)}
@@ -1715,16 +1721,16 @@ function Gerbang({ buka }: { buka: boolean }) {
         <radialGradient id="gPortalG" cx=".5" cy=".5" r=".6"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#8ff0ff" /><stop offset="1" stopColor="#2f9bff" /></radialGradient>
       </defs>
       {buka && <circle cx="35" cy="48" r="38" fill="#8ff0ff" opacity=".3" />}
-      <path d="M4 85 V35 A31 31 0 0 1 66 35 V85Z" fill="#8f9bb0" stroke="#4d5b75" strokeWidth="3" />
+      <path d="M4 85 V35 A31 31 0 0 1 66 35 V85Z" fill="#fff3b0" stroke="#1d1b3a" strokeWidth="3" />
       {[[10, 60], [10, 44], [58, 60], [58, 44]].map(([x, y]) => <rect key={x + '-' + y} x={x} y={y} width="3" height="12" rx="1" fill="#b6c0d2" />)}
-      <path d="M15 85 V38 A20 20 0 0 1 55 38 V85Z" fill={buka ? 'url(#gPortalG)' : '#6b4a2b'} stroke="#3a4560" strokeWidth="2" />
+      <path d="M15 85 V38 A20 20 0 0 1 55 38 V85Z" fill={buka ? 'url(#gPortalG)' : '#6b4a2b'} stroke="#1d1b3a" strokeWidth="2" />
       {!buka && (<>
         <path d="M35 20 V85 M15 52 H55 M15 68 H55" stroke="#4a331c" strokeWidth="2" />
-        <rect x="27" y="46" width="16" height="14" rx="3" fill="#ffc72a" stroke="#c98a14" strokeWidth="2" />
-        <path d="M30 46 V41 A5 5 0 0 1 40 41 V46" fill="none" stroke="#c98a14" strokeWidth="3" />
+        <rect x="27" y="46" width="16" height="14" rx="3" fill="#ffc72a" stroke="#1d1b3a" strokeWidth="2" />
+        <path d="M30 46 V41 A5 5 0 0 1 40 41 V46" fill="none" stroke="#1d1b3a" strokeWidth="3" />
       </>)}
       {buka && <path d="M35 34 L39 44 L50 45 L42 52 L44 63 L35 57 L26 63 L28 52 L20 45 L31 44Z" fill="#fff" opacity=".9" />}
-      <path d="M12 8 L35 -2 L58 8" fill="none" stroke="#4d5b75" strokeWidth="0" />
+      <path d="M12 8 L35 -2 L58 8" fill="none" stroke="#1d1b3a" strokeWidth="0" />
     </svg>
   )
 }
@@ -1733,7 +1739,8 @@ function Gerbang({ buka }: { buka: boolean }) {
 function MaskotMini({ mood, st }: { mood: 'senang' | 'sedih'; st: CSSProperties }) {
   return (
     <svg viewBox="0 0 100 110" style={{ position: 'absolute', filter: 'drop-shadow(0 1cqw .8cqw rgba(30,60,20,.3))', ...st }}>
-      <rect x="2" y="48" width="26" height="40" rx="9" fill="#2f72dc" stroke="#12378a" strokeWidth="2" />
+      <rect x="2" y="48" width="26" height="40" rx="9" fill="#3a5bff" stroke="#1d1b3a" strokeWidth="2" />
+      <path d="M50 8 L10 92 H90Z" fill="#1d1b3a" stroke="#1d1b3a" strokeWidth="19" strokeLinejoin="round" />
       <path d="M50 8 L10 92 H90Z" fill="#ffd428" stroke="#ffd428" strokeWidth="12" strokeLinejoin="round" />
       <path d="M50 8 L10 92 H40Z" fill="#e8a400" opacity=".3" />
       <ellipse cx="42" cy="58" rx="8" ry={mood === 'sedih' ? 9 : 10} fill="#fff" stroke="#222" strokeWidth="1.5" />
@@ -1771,7 +1778,7 @@ const Pinus = ({ x, y, s, c }: { x: number; y: number; s: number; c: string }) =
   </g>
 )
 const Awan = ({ x, y, s, o = 0.92 }: { x: number; y: number; s: number; o?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`} fill="#fff" opacity={o}>
+  <g className="awan-g" transform={`translate(${x} ${y}) scale(${s})`} fill="#fff" opacity={o}>
     <ellipse cx="0" cy="0" rx="10" ry="4" /><ellipse cx="-6" cy="-2.5" rx="6" ry="4" /><ellipse cx="5" cy="-3.2" rx="7" ry="4.5" />
   </g>
 )
@@ -1780,28 +1787,28 @@ const Pemandangan = memo(function Pemandangan({ tema }: { tema: TemaKey }) {
   return (
     <svg className="latar-game" viewBox="0 0 100 177.75" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {tema === 'pulau' && (<>
-        <defs><linearGradient id="skP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3fa6ee" /><stop offset=".6" stopColor="#8fd3fb" /><stop offset="1" stopColor="#d6f2ff" /></linearGradient></defs>
+        <defs><linearGradient id="skP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4fd0ee" /><stop offset="1" stopColor="#4fd0ee" /></linearGradient></defs>
         <rect width="100" height="177.75" fill="url(#skP)" />
-        <circle cx="84" cy="42" r="17" fill="#fff6c0" opacity=".45" /><circle cx="84" cy="42" r="9.5" fill="#fff3a6" />
+        <circle cx="84" cy="42" r="17" fill="#fff" opacity=".5" /><circle cx="84" cy="42" r="9.5" fill="#ffd23f" />
         <Awan x={16} y={40} s={1} /><Awan x={62} y={64} s={0.8} /><Awan x={30} y={96} s={0.9} /><Awan x={80} y={108} s={0.7} />
-        <rect y="124" width="100" height="30" fill="#2f9ae0" />
-        <path d="M0 124 q6 -2.4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 V128 H0Z" fill="#6fc4f5" />
-        <path d="M56 124 q16 -24 40 0Z" fill="#4fae4a" /><path d="M68 124 q9 -15 22 0Z" fill="#3a9640" />
+        <rect y="124" width="100" height="30" fill="#3a5bff" />
+        <path d="M0 124 q6 -2.4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 V128 H0Z" fill="#7aa2ff" />
+        <path d="M56 124 q16 -24 40 0Z" fill="#3ddc97" /><path d="M68 124 q9 -15 22 0Z" fill="#1fb98a" />
         {[10, 90].map((x) => (
           <g key={x} transform={`translate(${x} 146)`}>
             <path d="M0 0 Q-2 -14 1 -26" stroke="#8a5a2b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-            <g transform="translate(1 -26)" fill="#3bb03a">{[-70, -25, 20, 65, 110].map((r) => <ellipse key={r} cx="0" cy="-6" rx="2.6" ry="8" transform={`rotate(${r})`} />)}</g>
+            <g transform="translate(1 -26)" fill="#3ddc97">{[-70, -25, 20, 65, 110].map((r) => <ellipse key={r} cx="0" cy="-6" rx="2.6" ry="8" transform={`rotate(${r})`} />)}</g>
           </g>
         ))}
       </>)}
       {tema === 'lembah' && (<>
-        <defs><linearGradient id="skL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8f6b" /><stop offset=".55" stopColor="#ffc27a" /><stop offset="1" stopColor="#ffe9b8" /></linearGradient></defs>
+        <defs><linearGradient id="skL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffb86b" /><stop offset="1" stopColor="#ffb86b" /></linearGradient></defs>
         <rect width="100" height="177.75" fill="url(#skL)" />
-        <circle cx="50" cy="104" r="19" fill="#fff2b8" opacity=".55" /><circle cx="50" cy="104" r="11" fill="#fffbe0" />
+        <circle cx="50" cy="104" r="19" fill="#fff2b8" opacity=".55" /><circle cx="50" cy="104" r="11" fill="#ffd23f" />
         <Awan x={22} y={46} s={1.1} o={0.4} /><Awan x={74} y={70} s={0.9} o={0.35} />
-        <path d="M0 134 V100 L10 98 L14 88 L30 88 L34 98 L46 100 V134Z" fill="#d98050" />
-        <path d="M50 134 L56 96 L60 92 L80 92 L84 100 L100 102 V134Z" fill="#c46a3d" />
-        <path d="M0 146 V122 L18 120 L24 112 L40 112 L44 122 L60 124 L70 116 L90 116 L100 124 V146Z" fill="#a9532d" />
+        <path d="M0 134 V100 L10 98 L14 88 L30 88 L34 98 L46 100 V134Z" fill="#ff9a6b" />
+        <path d="M50 134 L56 96 L60 92 L80 92 L84 100 L100 102 V134Z" fill="#ff7a59" />
+        <path d="M0 146 V122 L18 120 L24 112 L40 112 L44 122 L60 124 L70 116 L90 116 L100 124 V146Z" fill="#e85d4a" />
         {[14, 88].map((x) => (
           <g key={x} transform={`translate(${x} 146)`} fill="#3f9a52" stroke="#2a7a3c" strokeWidth=".6">
             <rect x="-1.4" y="-17" width="2.8" height="17" rx="1.4" /><rect x="-5.2" y="-12" width="2.4" height="6" rx="1.2" /><rect x="-5.2" y="-7" width="5" height="2.4" rx="1.2" />
@@ -1810,7 +1817,7 @@ const Pemandangan = memo(function Pemandangan({ tema }: { tema: TemaKey }) {
         ))}
       </>)}
       {tema === 'hutan' && (<>
-        <defs><linearGradient id="skH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f5a4a" /><stop offset=".55" stopColor="#2e9a6a" /><stop offset="1" stopColor="#b8ec9c" /></linearGradient></defs>
+        <defs><linearGradient id="skH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#36c9a0" /><stop offset="1" stopColor="#36c9a0" /></linearGradient></defs>
         <rect width="100" height="177.75" fill="url(#skH)" />
         <polygon points="20,0 34,0 52,150 6,150" fill="#fff" opacity=".07" /><polygon points="62,0 74,0 96,150 58,150" fill="#fff" opacity=".07" />
         {[6, 22, 38, 56, 72, 90].map((x, i) => <Pinus key={x} x={x} y={118 + (i % 2) * 6} s={0.95} c="#1f7d55" />)}
@@ -2161,7 +2168,7 @@ function LayarHasil({ g, ke }: { g: Konteks; ke: Ke }) {
           </span>
         ))}
       </div>
-      <div className="kay" style={{ ...a(10, 23, 80, 12), fontSize: '7.5cqw', background: h.lolos ? 'linear-gradient(#3d8ff0, #1b4aa8)' : 'linear-gradient(#e8695f, #b02f2f)', borderColor: h.lolos ? '#0f2a63' : '#7a1c1c', textShadow: '0 .4cqw 0 rgba(0,0,0,.35)' }}>{judul}</div>
+      <div className="kay" style={{ ...a(10, 23, 80, 12), fontSize: '7.5cqw', background: h.lolos ? 'linear-gradient(#3d8ff0, #5b3fc4)' : 'linear-gradient(#e8695f, #b02f2f)', borderColor: h.lolos ? '#2a1b63' : '#7a1c1c', textShadow: '0 .4cqw 0 rgba(0,0,0,.35)' }}>{judul}</div>
       <MaskotMini mood={h.lolos ? 'senang' : 'sedih'} st={a(35, 37, 30, 33)} />
       <div className="kartu" style={{ position: 'absolute', ...a(8, 74, 84, 60), padding: '3.5cqw 4cqw', display: 'flex', flexDirection: 'column', gap: '2.2cqw', justifyContent: 'center' }}>
         <div style={{ background: h.lolos ? '#e3f7d6' : '#ffe6e2', color: h.lolos ? '#1f7a2a' : '#b02a2a', borderRadius: '2.6cqw', padding: '1.8cqw 3cqw', fontSize: '3.2cqw', fontWeight: 600, textAlign: 'center', lineHeight: 1.25 }}>
@@ -2170,7 +2177,7 @@ function LayarHasil({ g, ke }: { g: Konteks; ke: Ke }) {
             : 'Kamu dapat ' + h.bintang + ' bintang. Butuh minimal ' + BINTANG_LOLOS + ' bintang untuk lanjut. Ulangi soalnya!'}
         </div>
         {baris(<><Bin s={5} />Skor</>, <><span style={{ width: '5cqw', display: 'inline-flex' }}><Koin /></span>{skor}</>)}
-        {baris(<><b style={{ background: '#2f6fd6', color: '#fff', borderRadius: '50%', fontSize: '2.2cqw', padding: '1cqw' }}>XP</b>XP</>, <span style={{ color: '#7a3fc0' }}>+{xp}</span>)}
+        {baris(<><b style={{ background: '#6a4be0', color: '#fff', borderRadius: '50%', fontSize: '2.2cqw', padding: '1cqw' }}>XP</b>XP</>, <span style={{ color: '#7a3fc0' }}>+{xp}</span>)}
         {baris(<>Koin di level ini</>, <><span style={{ width: '5cqw', display: 'inline-flex' }}><Koin /></span>{h.koin}</>)}
         {baris(<>Jawaban</>, <><span style={{ width: '5.5cqw', display: 'inline-flex' }}><Centang c="#3bb03a" /></span>{h.benar} benar / {kuis}</>)}
       </div>
@@ -2280,7 +2287,7 @@ function Alur({ layar, ke, g }: { layar: string; ke: Ke; g: Konteks }) {
         ))}
         <div className="kartu" style={{ position: 'absolute', ...m(12, 709, 139, 60), display: 'flex', alignItems: 'center', gap: '2cqw', padding: '0 2cqw', borderRadius: '3cqw' }}>
           <svg viewBox="0 0 40 36" style={{ width: '9cqw' }}><rect x="3" y="14" width="34" height="20" rx="3" fill="#2f8cf0" stroke="#12378a" strokeWidth="2" /><path d="M3 18 Q20 -4 37 18Z" fill="#4aa0ff" stroke="#12378a" strokeWidth="2" /><rect x="16" y="18" width="8" height="8" rx="2" fill="#ffc72a" /></svg>
-          <div style={{ flex: 1, fontSize: '2.4cqw', lineHeight: 1.2 }}><b>Koleksi Bentuk</b><div style={{ height: '1.6cqw', background: '#d4e2f3', borderRadius: '1cqw', margin: '.6cqw 0' }}><i style={{ display: 'block', width: '33%', height: '100%', background: '#54c93a', borderRadius: '1cqw' }} /></div>8/24</div>
+          <div style={{ flex: 1, fontSize: '2.4cqw', lineHeight: 1.2 }}><b>Koleksi Bentuk</b><div style={{ height: '1.6cqw', background: '#e4dcf6', borderRadius: '1cqw', margin: '.6cqw 0' }}><i style={{ display: 'block', width: '33%', height: '100%', background: '#54c93a', borderRadius: '1cqw' }} /></div>8/24</div>
         </div>
       </>
     )
@@ -2292,6 +2299,144 @@ function Alur({ layar, ke, g }: { layar: string; ke: Ke; g: Konteks }) {
   if (layar === 'soal') return <Kuis g={g} ke={ke} />
   return <LayarHasil g={g} ke={ke} />
 }
+
+const gayaBaru = `
+body { background: radial-gradient(circle at 50% 25%, #4a3a8f, #140d33); }
+.layar { color: #2a1b63; background: #4b3fb8; }
+.logo text { letter-spacing: .02em; }
+
+.panel-gelap {
+  background: linear-gradient(160deg, rgba(88,64,190,.92), rgba(42,27,99,.94));
+  border: .3cqw solid rgba(255,255,255,.28);
+  box-shadow: 0 .6cqw 0 #1a1042, inset 0 .25cqw 0 rgba(255,255,255,.22), 0 1.6cqw 2.6cqw rgba(26,16,66,.38);
+  backdrop-filter: blur(6px);
+}
+.xp span, .misi-progres i { background: linear-gradient(90deg, #5ef2c0, #2fd3e8); }
+.avatar { border-color: #ffd9b8; }
+.tambah { background: radial-gradient(circle at 35% 30%, #ffd08a, #ff7a59); border-color: #fff1e4 !important; box-shadow: 0 .3cqw 0 #b8431f; }
+.tambah::before, .tambah::after { box-shadow: 0 .15cqw 0 rgba(120,40,10,.5); }
+
+.misi { background: linear-gradient(#ffffff, #f4eeff); border-radius: 3cqw; border-left: 1.4cqw solid #ff8a5c;
+  box-shadow: 0 .6cqw 0 #cbbdf0, 0 1.6cqw 3cqw rgba(42,27,99,.25); }
+
+.tombol { background: linear-gradient(#ffc27a 0%, #ff8f5a 55%, #ff6b4a 100%); border: .6cqw solid #fff2e4 !important; color: #fff;
+  text-shadow: 0 .4cqw 0 rgba(150,40,10,.55); overflow: hidden; position: relative;
+  box-shadow: 0 1.1cqw 0 #b8381a, inset 0 .5cqw 0 rgba(255,255,255,.45), 0 0 4cqw rgba(255,130,90,.65), 0 2.5cqw 3cqw rgba(26,16,66,.3);
+  animation: tombol-nyala 2.8s ease-in-out infinite; }
+.tombol::after { content: ''; position: absolute; top: 0; bottom: 0; width: 14cqw; left: -20cqw; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-18deg); animation: tombol-kilau 4.2s ease-in-out infinite; }
+.tombol:active { box-shadow: 0 .2cqw 0 #b8381a, inset 0 .5cqw 0 rgba(255,255,255,.45); }
+.tombol-ikon path { fill: #fff; stroke: #b8381a; }
+@keyframes tombol-nyala { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.08); } }
+@keyframes tombol-kilau { 0%, 55% { left: -20cqw; } 85%, 100% { left: 110cqw; } }
+
+.navigasi { left: 5cqw; width: 90cqw; top: 160cqw; height: 15.5cqw; align-items: center; padding: 1.4cqw;
+  border-radius: 8cqw; background: rgba(255,255,255,.82); backdrop-filter: blur(10px);
+  border: .3cqw solid rgba(255,255,255,.9); box-shadow: 0 1.2cqw 3.5cqw rgba(26,16,66,.35), inset 0 .3cqw 0 #fff; }
+.navigasi button { height: 12.5cqw; border-radius: 6cqw; font-weight: 700; transition: background .2s, color .2s; }
+.navigasi button.aktif { background: linear-gradient(160deg, #7a5cf0, #4a34a8); color: #fff; box-shadow: 0 .6cqw 0 #2a1b63; }
+.navigasi button:focus-visible { outline-color: #ff8a5c; }
+
+.kartu { background: linear-gradient(#fff, #f6f1ff); border: .3cqw solid #e9e1fb; box-shadow: 0 .9cqw 0 #cbbdf0, 0 2cqw 3cqw rgba(42,27,99,.2); }
+.bir { background: linear-gradient(#7a5cf0, #4a34a8); border-color: #2a1b63; }
+.bt { background: radial-gradient(circle at 35% 30%, #9b83ff, #5b3fc4); box-shadow: 0 .6cqw 0 #2a1b63; }
+.nd.b { background: radial-gradient(circle at 35% 30%, #ffb98a, #ff6b4a); box-shadow: 0 .6cqw 0 #a8350f; }
+.chip { box-shadow: 0 .5cqw 0 #cbbdf0; }
+.pg { background: radial-gradient(ellipse at 15% 22%, #ffffffb0 0 7%, #fff0 8%), radial-gradient(ellipse at 88% 48%, #ffffffb0 0 8%, #fff0 9%), linear-gradient(#5b4bc4, #c88adf 50%, #ffd2ae); }
+.tbl-hijau { background: linear-gradient(#5ef2c0, #1fb98a) !important; border-color: #0f8a66 !important; box-shadow: 0 1cqw 0 #0a6a4e !important; }
+.opsi.benar, .ubin-g.benar { background: linear-gradient(#5ef2c0, #1fb98a) !important; border-color: #0f8a66 !important; box-shadow: 0 .9cqw 0 #0a6a4e !important; }
+.opsi { border-radius: 3.4cqw; }
+.ubin-g { border-radius: 4.4cqw; }
+.prog { background: #2a1b63; }
+.prog i { background: linear-gradient(90deg, #ffc27a, #ff6b4a); }
+.sheet { border-radius: 7cqw 7cqw 0 0; box-shadow: 0 -1cqw 3.5cqw rgba(26,16,66,.4); }
+.toast, .gb-chip, .tg-lab { background: rgba(42,27,99,.92); }
+.tirai { background: rgba(26,16,66,.66); backdrop-filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) { .tombol, .tombol::after { animation: none; } }
+`
+
+const gayaBaru2 = `
+:root { --ink: #1d1b3a; }
+body { background: #1d1b3a; }
+.layar { font-family: 'Nunito', system-ui, sans-serif; font-synthesis: none; color: var(--ink); background: #35c5e8; }
+.layar button { font-weight: 800; }
+.logo text, .tombol, .misi-teks b, .sheet b.jdl, .prog-n, .nl, .nd, .pil, .slot-n, .profil-info strong { font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; letter-spacing: .03em; }
+.logo text { font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; }
+
+.panel-gelap { background: #3a5bff; border: .6cqw solid var(--ink); box-shadow: .7cqw .7cqw 0 var(--ink); backdrop-filter: none; }
+.mata-uang:not(.bintang) { background: #9b5de5; }
+.pengaturan { background: #ff5d5d; }
+.profil-info small { color: #dbe3ff; }
+.xp { background: #fff; border: .3cqw solid var(--ink); box-shadow: none; }
+.xp span, .misi-progres i { background: #3ddc97; }
+.avatar { border: .5cqw solid var(--ink); box-shadow: none; }
+.tambah { background: #3ddc97; border: .4cqw solid var(--ink) !important; box-shadow: .25cqw .25cqw 0 var(--ink); }
+.tambah::before, .tambah::after { background: var(--ink); box-shadow: none; }
+
+.misi { background: #fff; border: .6cqw solid var(--ink); border-radius: 2.4cqw; box-shadow: .8cqw .8cqw 0 var(--ink); color: var(--ink); }
+.misi-teks span, .misi-progres em { color: #4b4870; }
+.misi-progres .bar { background: #fff; border: .3cqw solid var(--ink); }
+
+.tombol { background: #ffd23f; border: .75cqw solid var(--ink) !important; border-radius: 3.6cqw; color: var(--ink); text-shadow: none; animation: none;
+  box-shadow: 0 1.2cqw 0 var(--ink); }
+.tombol:active { box-shadow: 0 .2cqw 0 var(--ink); }
+.tombol::after { background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); }
+.tombol-ikon path { fill: #ff5d5d; stroke: var(--ink); }
+.tombol-ikon { filter: none; }
+
+.navigasi { background: #fff; backdrop-filter: none; border: .6cqw solid var(--ink); border-radius: 4.5cqw; box-shadow: .7cqw .7cqw 0 var(--ink); }
+.navigasi button { color: var(--ink); border-radius: 3cqw; }
+.navigasi button.aktif { background: #ffd23f; color: var(--ink); border: .4cqw solid var(--ink); box-shadow: none; }
+
+.kartu { background: #fff; border: .6cqw solid var(--ink); border-radius: 3cqw; box-shadow: .8cqw .8cqw 0 var(--ink); }
+.bir { background: #3a5bff; border-color: var(--ink); box-shadow: .5cqw .5cqw 0 var(--ink); }
+.bt { background: #ff5d5d; border: .5cqw solid var(--ink) !important; box-shadow: .5cqw .5cqw 0 var(--ink); }
+.nd { background: #aeb4cc; border: .5cqw solid var(--ink) !important; box-shadow: .5cqw .5cqw 0 var(--ink); color: var(--ink); }
+.nd.b { background: #ff5d5d; color: #fff; box-shadow: .5cqw .5cqw 0 var(--ink); }
+.nl { background: #6b6f8a; border: .6cqw solid var(--ink); box-shadow: .6cqw .6cqw 0 var(--ink); text-shadow: none; }
+.chip { border: .4cqw solid var(--ink); box-shadow: .4cqw .4cqw 0 var(--ink); }
+.opsi { border: .6cqw solid var(--ink) !important; border-radius: 2.6cqw; box-shadow: .6cqw .6cqw 0 var(--ink); }
+.ubin-g { border: .7cqw solid var(--ink) !important; border-radius: 3cqw; box-shadow: .8cqw .8cqw 0 var(--ink); }
+.opsi.benar, .ubin-g.benar { background: #3ddc97 !important; color: var(--ink) !important; border-color: var(--ink) !important; box-shadow: .6cqw .6cqw 0 var(--ink) !important; }
+.opsi.salah, .ubin-g.salah { background: #ff5d5d !important; color: #fff !important; border-color: var(--ink) !important; box-shadow: .6cqw .6cqw 0 var(--ink) !important; }
+.tbl-hijau { background: #3ddc97 !important; color: var(--ink) !important; border-color: var(--ink) !important; box-shadow: 0 1cqw 0 var(--ink) !important; }
+.tbl-putih { border-color: var(--ink) !important; box-shadow: 0 .8cqw 0 var(--ink) !important; }
+.prog { background: #fff; border: .4cqw solid var(--ink); box-shadow: none; }
+.prog i { background: #3ddc97; }
+.prog-n { color: #fff; text-shadow: .3cqw .3cqw 0 var(--ink); }
+.ilus-bentuk { background: #fff3b0; border: .6cqw solid var(--ink); }
+.sheet { border-top: .6cqw solid var(--ink); border-radius: 5cqw 5cqw 0 0; box-shadow: none; }
+.toast, .gb-chip, .tg-lab { background: var(--ink); }
+.tirai { background: rgba(29,27,58,.7); backdrop-filter: none; }
+.pg { background: radial-gradient(rgba(255,255,255,.5) .4cqw, transparent .45cqw) 0 0 / 5cqw 5cqw, #35c5e8; }
+`
+
+const gayaBaru3 = `
+/* ---------- sesi game ---------- */
+.latar-game :is(path, polygon, ellipse, circle):not([opacity]):not([fill="none"]):not(.kunang) { stroke: #1d1b3a; stroke-width: .55; stroke-linejoin: round; }
+.latar-game .awan-g * { stroke: none; }
+.tn-pulau { background: linear-gradient(#3ddc97 0 2.8cqw, #1d1b3a 2.8cqw 3.5cqw, #c98a4b 3.5cqw); }
+.tn-lembah { background: linear-gradient(#ffd23f 0 2.8cqw, #1d1b3a 2.8cqw 3.5cqw, #e8955a 3.5cqw); }
+.tn-hutan { background: linear-gradient(#8be8b0 0 2.8cqw, #1d1b3a 2.8cqw 3.5cqw, #7a5a3a 3.5cqw); }
+.pl::after { border: .5cqw solid #1d1b3a; box-shadow: none; }
+.pl-pulau { --cap: #3ddc97; --body: #c98a4b; }
+.pl-lembah { --cap: #ffd23f; --body: #e8955a; }
+.pl-hutan { --cap: #8be8b0; --body: #7a5a3a; }
+.duri { filter: none; }
+.duri path { fill: #ff5d5d; stroke: #1d1b3a; stroke-width: .5; }
+.tg-in { filter: drop-shadow(.4cqw .4cqw 0 #1d1b3a); }
+.tg-lab { border: .35cqw solid #fff; font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; letter-spacing: .04em; }
+.gb-chip { border: .35cqw solid #fff; font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; }
+.mu-in svg { filter: drop-shadow(.4cqw .4cqw 0 rgba(29,27,58,.35)); }
+.toast { border: .4cqw solid #fff; border-radius: 2.4cqw; box-shadow: .6cqw .6cqw 0 #1d1b3a; font-weight: 800; }
+.slot-n { color: #1d1b3a; }
+.petunjuk-kontrol { background: #1d1b3a; border-radius: 2cqw; padding: 1cqw 1.4cqw; text-shadow: none; }
+.bt.kontrol[aria-label="Loncat"] { background: #ffd23f; }
+.bt.kontrol[aria-label="Loncat"] path { stroke: #1d1b3a; }
+.bt[aria-label="Jeda"] { background: #ffd23f; }
+.bt[aria-label="Jeda"] path { stroke: #1d1b3a; }
+.ledak i { border: .3cqw solid #1d1b3a; }
+`
 
 /* ===== APLIKASI ===== */
 function App() {
@@ -2355,7 +2500,7 @@ function App() {
  
   return (
     <section id="center" className="layar" onClickCapture={klikGlobal}>
-      <style>{gaya + gayaPeta + gayaGame}</style>
+      <style>{gaya + gayaPeta + gayaGame + gayaBaru + gayaBaru2 + gayaBaru3}</style>
       {layar === 'beranda' ? <Latar /> : <Alur key={layar + '-' + levelAktif + '-' + percobaan} layar={layar} ke={ke} g={g} />}
  
       {(layar === 'beranda' || layar === 'peta') && (<>
@@ -2364,7 +2509,7 @@ function App() {
         <div className={layar === 'peta' ? 'profil panel-gelap profil-mini' : 'profil panel-gelap'}>
           <svg className="avatar" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r="24" fill="#7fd6a6" />
-            <path d="M6 46 Q24 28 42 46Z" fill="#2f6fd6" />
+            <path d="M6 46 Q24 28 42 46Z" fill="#6a4be0" />
             <circle cx="24" cy="25" r="12" fill="#ffd2a6" />
             <path d="M11 25 Q9 7 24 7 Q39 7 37 25 Q33 14 24 15.5 Q15 14 11 25Z" fill="#14141f" />
             <ellipse cx="19.5" cy="26" rx="1.7" ry="2.1" fill="#222" />
