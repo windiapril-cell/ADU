@@ -1,0 +1,140 @@
+/* Font: untuk aplikasi Capacitor offline, unduh Outfit dan simpan lokal bila perlu */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* Semua selector diawali .dolan agar tidak bentrok dengan CSS lain di proyek */
+.dolan{
+  --blue:#2f5fe8; --teal:#25bfa6; --orange:#f6a35c; --purple:#9a9ae6;
+  --bg:#f3f5fb; --card:#ffffff; --text:#14213d; --muted:#6b7590; --line:#e6e9f2;
+  --chip-o:#fde9d6; --chip-g:#d7f3ee; --danger:#ef4444;
+  position:fixed; inset:0; display:flex; justify-content:center; align-items:center;
+  background:#dfe4f2; color:var(--text);
+  font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  text-align:left; line-height:normal;
+}
+@media (prefers-color-scheme: dark){
+  .dolan{--bg:#0f1424;--card:#192038;--text:#eef1fb;--muted:#9aa4c2;--line:#27304d;--chip-o:#4a3626;--chip-g:#1d4a44;background:#0a0e1b}
+}
+.dolan *{box-sizing:border-box;margin:0;padding:0}
+.dolan button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.dolan button:focus-visible,.dolan input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.dolan svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Bingkai aplikasi ===== */
+.dolan .app{position:relative;width:100%;max-width:400px;height:100%;max-height:820px;background:var(--bg);overflow:hidden}
+@media(min-width:500px){.dolan .app{border-radius:28px;box-shadow:0 20px 60px rgba(20,33,61,.25);height:min(820px,96vh)}}
+.dolan .screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.dolan .screen.with-nav{bottom:66px}
+
+/* ===== Splash ===== */
+.dolan .splash{background:var(--blue);color:#fff;align-items:center;justify-content:space-between;text-align:center;padding:0 24px 26px}
+.dolan .sq{position:absolute;background:rgba(255,255,255,.12);border-radius:16px}
+.dolan .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-top:24px}
+.dolan .bot{display:flex;flex-direction:column;align-items:center}
+.dolan .logo{width:116px;height:116px;background:#fff;border-radius:30px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:20px}
+.dolan .logo i{border-radius:10px;display:flex;align-items:center;justify-content:center}
+.dolan .logo .a{background:var(--orange)}
+.dolan .logo .b{background:var(--blue)}
+.dolan .logo .c{background:var(--teal)}
+.dolan .logo .d{background:var(--purple)}
+.dolan .logo .star{stroke:none;fill:#fff;width:18px;height:18px}
+.dolan .brand{font-size:60px;font-weight:700;letter-spacing:5px;margin-top:10px}
+.dolan .tag{font-size:17px;line-height:1.35;opacity:.95}
+.dolan .cta-pill{margin-top:10px;background:rgba(255,255,255,.2);padding:8px 18px;border-radius:99px;font-size:14px;font-weight:500;transition:background .2s}
+.dolan .cta-pill:hover{background:rgba(255,255,255,.32)}
+.dolan .bar{width:150px;height:4px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.dolan .bar b{display:block;height:100%;width:0;background:#fff;border-radius:9px;animation:dl-fill 2.6s linear forwards}
+@keyframes dl-fill{to{width:100%}}
+.dolan .dev{margin-top:6px;font-size:12px;line-height:1.5;text-align:center}
+.dolan .dev strong{display:block;font-size:13px;font-weight:600}
+.dolan .unuha{display:block;width:56px;height:56px;border-radius:12px;margin:22px auto 8px;object-fit:cover}
+
+/* ===== Beranda (satu halaman, tanpa scroll) ===== */
+.dolan .content{flex:1;min-height:0;overflow:hidden;padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.dolan .top{display:flex;align-items:center;gap:10px}
+.dolan .avatar{width:38px;height:38px;border-radius:12px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.dolan .who small{display:block;font-size:11px;color:var(--muted)}
+.dolan .who b{font-size:20px;font-weight:600}
+.dolan .bell{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative}
+.dolan .bell .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--card)}
+.dolan .bell.read .dot{display:none}
+.dolan .live{background:var(--blue);color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.dolan .live .st{font-size:12px;display:flex;align-items:center;gap:7px}
+.dolan .live .st:before{content:"";width:8px;height:8px;border-radius:50%;background:#7dffd6;animation:dl-pulse 1.6s infinite}
+@keyframes dl-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dolan .live .st:before{animation:none}.dolan .bar b{animation:none;width:100%}}
+.dolan .live h2{font-size:22px;line-height:1.2;font-weight:700;margin-top:2px}
+.dolan .live p{font-size:12px;opacity:.9}
+.dolan .join{margin-top:10px;background:#fff;color:#14213d;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;width:100%}
+.dolan .join .go{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.dolan .room{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.dolan .room .ic{width:34px;height:34px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.dolan .room b{font-size:14px;font-weight:600;display:block}
+.dolan .room small{font-size:11px;color:var(--muted)}
+.dolan .room .ar{margin-left:auto;color:var(--blue);display:flex}
+.dolan .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dolan .stat{background:var(--card);border-radius:16px;padding:12px}
+.dolan .stat small{font-size:11px;color:var(--muted);display:block}
+.dolan .stat b{font-size:26px;font-weight:700;display:block;margin:2px 0 6px;line-height:1.1}
+.dolan .stat .pb{height:3px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.dolan .stat .pb i{display:block;height:100%;border-radius:9px}
+.dolan .stat em{font-style:normal;font-size:10px;color:var(--muted)}
+.dolan .stat em.up{color:var(--teal);font-weight:600}
+.dolan .sec{display:flex;justify-content:space-between;align-items:center}
+.dolan .sec h3{font-size:15px;font-weight:600}
+.dolan .sec button{font-size:12px;color:var(--blue);font-weight:500}
+.dolan .list{display:flex;flex-direction:column;gap:10px}
+.dolan .ex{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.dolan .chip{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.dolan .chip.o{background:var(--chip-o);color:#c2701f}
+.dolan .chip.g{background:var(--chip-g);color:#14867a}
+.dolan .ex .t b{font-size:14px;font-weight:600;display:block}
+.dolan .ex .t small{font-size:11px;color:var(--muted)}
+.dolan .play{margin-left:auto;background:var(--teal);color:#fff;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;transition:filter .15s}
+.dolan .play:hover{filter:brightness(.93)}
+
+/* ===== Navigasi bawah ===== */
+.dolan .nav{position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:8px 4px 10px}
+.dolan .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px}
+.dolan .nav button.on{color:var(--blue);font-weight:600}
+
+/* ===== Placeholder ===== */
+.dolan .ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:30px}
+.dolan .ph h2{color:var(--text);font-size:22px}
+
+/* ===== Modal & toast ===== */
+.dolan .modal{position:absolute;inset:0;background:rgba(10,15,35,.55);display:flex;align-items:flex-end;z-index:20}
+.dolan .sheet{background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:22px 20px 26px;display:flex;flex-direction:column;gap:12px}
+.dolan .sheet h3{font-size:18px}
+.dolan .sheet p{font-size:13px;color:var(--muted)}
+.dolan .sheet input{padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:20px;letter-spacing:6px;text-align:center;text-transform:uppercase}
+.dolan .sheet .row{display:flex;gap:10px}
+.dolan .btn{flex:1;padding:13px;border-radius:12px;font-weight:600;background:var(--blue);color:#fff}
+.dolan .btn.alt{background:var(--bg);color:var(--text)}
+.dolan .err{color:var(--danger);font-size:12px;min-height:16px}
+.dolan .toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,20px);background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap}
+.dolan .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== Layar pendek: padatkan agar tetap muat tanpa scroll ===== */
+@media (max-height:720px){
+  .dolan .content{padding-top:10px;gap:6px}
+  .dolan .live{padding:13px;gap:3px}
+  .dolan .live h2{font-size:19px}
+  .dolan .join{margin-top:6px}
+  .dolan .room{padding:8px 12px}
+  .dolan .stat{padding:9px}
+  .dolan .stat b{font-size:22px;margin-bottom:4px}
+  .dolan .ex{padding:7px 10px}
+  .dolan .chip{width:40px;height:40px}
+  .dolan .nav{padding-top:5px}
+  .dolan .logo{width:92px;height:92px;padding:16px}
+  .dolan .brand{font-size:46px;margin-top:4px}
+  .dolan .tag{font-size:15px}
+  .dolan .unuha{margin-top:12px}
+}
+@media (max-height:620px){
+  .dolan .live p{display:none}
+  .dolan .stat small{font-size:10px}
+  .dolan .who b{font-size:17px}
+  .dolan .logo{width:76px;height:76px;padding:12px}
+  .dolan .brand{font-size:38px}
+}
