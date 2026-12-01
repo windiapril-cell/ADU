@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { DAFTAR_SOAL, WAKTU_PER_SOAL } from '../data/soalContoh'
+import HasilJawaban from './components/HasilJawaban'
 
 // ============ ADU (Arena Duel Ilmu) — semua dalam SATU file agar mudah dijalankan ============
 // Untuk memecah jadi banyak file nanti, cukup pindahkan tiap bagian di bawah ini.
@@ -24,10 +26,10 @@ const CSS = `
 @media (prefers-color-scheme: dark){
   .adu{--blue:#2c4aa8;--bg:#0f1424;--card:#192038;--text:#eef1fb;--muted:#9aa4c2;--line:#27304d;--chip-o:#4a3626;--chip-g:#1d4a44;background:#0a0e1b}
 }
-.adu *{box-sizing:border-box;margin:0;padding:0}
-.adu button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.adu button:focus-visible,.adu input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.adu svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.adu *:not(:where(.hj-layar, .hj-layar *)){box-sizing:border-box;margin:0;padding:0}
+.adu button:not(:where(.hj-layar *)){font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.adu button:focus-visible:not(:where(.hj-layar *)),.adu input:focus-visible:not(:where(.hj-layar *)){outline:3px solid var(--teal);outline-offset:2px}
+.adu svg:not(:where(.hj-layar *)){width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== Bingkai aplikasi ===== */
 .adu .app{position:relative;width:100%;max-width:400px;height:100%;max-height:820px;background:var(--bg);overflow:hidden}
@@ -111,6 +113,20 @@ const CSS = `
 .adu .ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:30px}
 .adu .ph h2{color:var(--text);font-size:22px}
 
+/* ===== Kuis room ===== */
+.adu .quiz-screen{position:absolute;inset:0;overflow:auto;padding:24px 18px;background:var(--bg)}
+.adu .quiz-screen > .hj-layar{min-height:0;height:100%;margin:0 auto}
+.adu .quiz-card{width:100%;max-width:420px;margin:auto;background:var(--card);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.adu .quiz-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}
+.adu .quiz-card h1{font-size:22px;line-height:1.35;color:var(--text)}
+.adu .quiz-options{display:grid;gap:10px}
+.adu .quiz-option{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:left}
+.adu .quiz-option.benar{background:var(--chip-g);border-color:var(--teal);color:var(--text)}
+.adu .quiz-option.salah{background:var(--chip-o);border-color:var(--orange);color:var(--text)}
+.adu .quiz-option:disabled{cursor:default}
+.adu .quiz-feedback{color:var(--muted);font-size:14px;min-height:20px}
+.adu .quiz-finish{text-align:center}
+
 /* ===== Modal & toast ===== */
 .adu .modal{position:absolute;inset:0;background:rgba(10,15,35,.55);display:flex;align-items:flex-end;z-index:20}
 .adu .sheet{background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:22px 20px 26px;display:flex;flex-direction:column;gap:12px}
@@ -150,7 +166,7 @@ const CSS = `
 }
 `
 
-type Screen = 'splash' | 'beranda' | 'latihan' | 'peringkat' | 'profil'
+type Screen = 'splash' | 'beranda' | 'latihan' | 'kuis' | 'hasil' | 'peringkat' | 'profil'
 
 interface Latihan {
   bab: string
@@ -326,9 +342,10 @@ function RoomModal({ onClose, onSubmit }: RoomModalProps) {
 interface BerandaProps {
   onToast: (pesan: string) => void
   onNavigate: (layar: Screen) => void
+  onEnterRoom: (kode: string) => void
 }
 
-function Beranda({ onToast, onNavigate }: BerandaProps) {
+function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
   const [bellRead, setBellRead] = useState(false)
   const [siswa, setSiswa] = useState(18)
   const [joined, setJoined] = useState(false)
@@ -448,7 +465,7 @@ function Beranda({ onToast, onNavigate }: BerandaProps) {
           onClose={() => setRoomOpen(false)}
           onSubmit={(kode) => {
             setRoomOpen(false)
-            onToast('Masuk ke room ' + kode)
+            onEnterRoom(kode)
           }}
         />
       )}
@@ -481,12 +498,113 @@ function BottomNav({ active, onChange }: BottomNavProps) {
   )
 }
 
-function Placeholder({ judul }: { judul: string }) {
+function Kuis({ roomCode, onExit }: { roomCode: string; onExit: () => void }) {
+  const [nomor, setNomor] = useState(0)
+  const [jawaban, setJawaban] = useState<number | null>(null)
+  const [sisaWaktu, setSisaWaktu] = useState(WAKTU_PER_SOAL)
+  const [skor, setSkor] = useState(0)
+  const [selesai, setSelesai] = useState(false)
+  const soal = DAFTAR_SOAL[nomor]
+
+  useEffect(() => {
+    if (jawaban !== null || selesai) return
+
+    const interval = window.setInterval(() => {
+      setSisaWaktu((waktu) => Math.max(0, waktu - 1))
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [jawaban, selesai, nomor])
+
+  useEffect(() => {
+    if (sisaWaktu === 0 && jawaban === null) setJawaban(-1)
+  }, [sisaWaktu, jawaban])
+
+  const pilihJawaban = (pilihan: number) => {
+    if (jawaban !== null) return
+    setJawaban(pilihan)
+    if (pilihan === soal.benar) setSkor((nilai) => nilai + 1)
+  }
+
+  const lanjut = () => {
+    if (nomor === DAFTAR_SOAL.length - 1) {
+      setSelesai(true)
+      return
+    }
+
+    setNomor((nilai) => nilai + 1)
+    setJawaban(null)
+    setSisaWaktu(WAKTU_PER_SOAL)
+  }
+
+  return (
+    <section className="screen quiz-screen">
+      {selesai ? (
+        <div className="quiz-card quiz-finish">
+          <h1>Latihan selesai</h1>
+          <p>Skor kamu: {skor} dari {DAFTAR_SOAL.length} soal.</p>
+          <button className="btn" onClick={onExit}>Kembali ke beranda</button>
+        </div>
+      ) : jawaban !== null ? (
+        <HasilJawaban
+          nomor={nomor + 1}
+          total={DAFTAR_SOAL.length}
+          benar={jawaban === soal.benar}
+          poinDapat={jawaban === soal.benar ? 120 : 0}
+          waktuDetik={WAKTU_PER_SOAL - sisaWaktu}
+          peringkat={1}
+          totalPoin={skor * 120}
+          pembahasan={`Jawaban yang benar adalah ${soal.pilihan[soal.benar]}.`}
+          catatan={
+            nomor === DAFTAR_SOAL.length - 1
+              ? 'Semua soal sudah dijawab.'
+              : 'Lanjutkan ke soal berikutnya saat siap.'
+          }
+          labelKembali={nomor === DAFTAR_SOAL.length - 1 ? 'Lihat skor akhir' : 'Soal berikutnya'}
+          onKembali={lanjut}
+        />
+      ) : (
+        <div className="quiz-card">
+          <div className="quiz-meta">
+            <span>Room {roomCode} · Soal {nomor + 1}/{DAFTAR_SOAL.length}</span>
+            <span>Sisa {sisaWaktu} dtk</span>
+          </div>
+          <p className="quiz-feedback">Mode contoh lokal</p>
+          <h1>{soal.tanya}</h1>
+          <div className="quiz-options">
+            {soal.pilihan.map((opsi, index) => (
+              <button
+                key={opsi}
+                className="quiz-option"
+                onClick={() => pilihJawaban(index)}
+              >
+                {String.fromCharCode(65 + index)}. {opsi}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Placeholder({
+  judul,
+  onAction,
+}: {
+  judul: string
+  onAction?: () => void
+}) {
   return (
     <section className="screen with-nav">
       <div className="ph">
         <h2>{judul}</h2>
         <p>Halaman ini menunggu tampilan berikutnya.</p>
+        {onAction && (
+          <button className="btn" onClick={onAction}>
+            Lihat pratinjau hasil jawaban
+          </button>
+        )}
       </div>
     </section>
   )
@@ -494,6 +612,7 @@ function Placeholder({ judul }: { judul: string }) {
 
 export default function App() {
   const [layar, setLayar] = useState<Screen>('splash')
+  const [roomCode, setRoomCode] = useState('')
   const [toastMsg, setToastMsg] = useState('')
   const [toastShow, setToastShow] = useState(false)
   const timer = useRef<number | undefined>(undefined)
@@ -514,12 +633,29 @@ export default function App() {
         {/* Tambah layar baru: buat komponennya, lalu tambahkan di sini
             dan di tipe Screen (src/types.ts) */}
         {layar === 'splash' && <Splash onStart={() => setLayar('beranda')} />}
-        {layar === 'beranda' && <Beranda onToast={toast} onNavigate={setLayar} />}
-        {layar === 'latihan' && <Placeholder judul="Latihan" />}
+        {layar === 'beranda' && (
+          <Beranda
+            onToast={toast}
+            onNavigate={setLayar}
+            onEnterRoom={(kode) => {
+              setRoomCode(kode)
+              setLayar('kuis')
+            }}
+          />
+        )}
+        {layar === 'kuis' && <Kuis roomCode={roomCode} onExit={() => setLayar('beranda')} />}
+        {layar === 'latihan' && (
+          <Placeholder judul="Latihan" onAction={() => setLayar('hasil')} />
+        )}
+        {layar === 'hasil' && (
+          <HasilJawaban onKembali={() => setLayar('latihan')} />
+        )}
         {layar === 'peringkat' && <Placeholder judul="Peringkat" />}
         {layar === 'profil' && <Placeholder judul="Profil" />}
 
-        {layar !== 'splash' && <BottomNav active={layar} onChange={setLayar} />}
+        {layar !== 'splash' && layar !== 'hasil' && layar !== 'kuis' && (
+          <BottomNav active={layar} onChange={setLayar} />
+        )}
 
         <div className={`toast ${toastShow ? 'show' : ''}`} role="status">
           {toastMsg}

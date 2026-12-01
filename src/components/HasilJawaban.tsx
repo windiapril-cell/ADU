@@ -10,6 +10,8 @@ export interface HasilJawabanProps {
   peringkat?: number;
   totalPoin?: number;
   pembahasan?: string;
+  catatan?: string;
+  labelKembali?: string;
   onKembali?: () => void;
 }
 
@@ -22,6 +24,8 @@ export default function HasilJawaban({
   peringkat = 2,
   totalPoin = 940,
   pembahasan = "S10 = 10/2 × (2 × 2 + 9 × 2) = 5 × 22 = 110",
+  catatan = "Soal berikutnya muncul saat guru melanjutkan di smartboard.",
+  labelKembali = "Kembali ke soal (simulasi)",
   onKembali,
 }: HasilJawabanProps) {
   // Total poin dihitung dari total akhir dikurangi poin yang baru diperoleh.
@@ -96,9 +100,9 @@ export default function HasilJawaban({
       </div>
 
       <div className="hj-kaki">
-        <p>Soal berikutnya muncul saat guru melanjutkan di smartboard.</p>
+        <p>{catatan}</p>
         <button type="button" className="hj-tombol" onClick={onKembali} disabled={!onKembali}>
-          Kembali ke soal (simulasi)
+          {labelKembali}
         </button>
       </div>
     </section>
