@@ -1,10 +1,15 @@
-import { createRoot } from 'react-dom/client'
-import App from './App'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import HasilJawaban from "./components/HasilJawaban";
 
-const rootElement = document.getElementById('root')
+const rootElement = document.getElementById("root");
 
 if (!rootElement) {
-  throw new Error('Elemen root tidak ditemukan')
+  throw new Error("Elemen root tidak ditemukan");
 }
 
-createRoot(rootElement).render(<App />)
+createRoot(rootElement).render(
+  <StrictMode>
+    <HasilJawaban />
+  </StrictMode>
+);

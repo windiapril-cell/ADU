@@ -1,0 +1,88 @@
+/* Semua class berawalan "hj-" agar tidak bentrok dengan App.css / index.css */
+.hj-layar {
+  --hj-bg: #12123a;
+  --hj-panel: #1b1b4f;
+  --hj-garis: #34346e;
+  --hj-teks: #f2f2fb;
+  --hj-muted: #b9b9dc;
+  --hj-benar: #5eead4;
+  --hj-salah: #fda4af;
+  --hj-poin: #fdba74;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--hj-bg);
+  color: var(--hj-teks);
+  font-family: inherit;
+  text-align: left;
+}
+.hj-layar *, .hj-layar *::before, .hj-layar *::after { box-sizing: border-box; }
+.hj-layar p, .hj-layar h1, .hj-layar h2 { margin: 0; }
+
+.hj-nomor { font-size: 12px; color: var(--hj-muted); }
+
+.hj-status {
+  border-radius: 18px;
+  padding: 22px 20px 20px;
+  text-align: center;
+  background: var(--hj-benar);
+  color: #0d2b27;
+  transition: background 0.3s;
+}
+.hj-status.hj-salah { background: var(--hj-salah); color: #3b0d17; }
+.hj-status svg {
+  width: 30px; height: 30px;
+  fill: none; stroke: currentColor;
+  stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.hj-status svg path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: hj-gambar 0.45s 0.1s ease-out forwards;
+}
+@keyframes hj-gambar { to { stroke-dashoffset: 0; } }
+.hj-status h1 { font-size: 32px; font-weight: 700; margin: 6px 0 12px; letter-spacing: -0.01em; }
+.hj-status p { text-align: left; font-weight: 600; font-size: 15px; line-height: 1.35; }
+
+.hj-baris { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hj-kotak {
+  background: var(--hj-panel);
+  border: 1px solid var(--hj-garis);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.hj-label { font-size: 12px; color: var(--hj-muted); margin-bottom: 4px !important; }
+.hj-nilai { font-size: 26px; font-weight: 700; }
+.hj-poin { color: var(--hj-poin); }
+.hj-judul-kecil { font-size: 12px; font-weight: 700; margin-bottom: 8px !important; }
+.hj-isi { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.hj-kaki { margin-top: auto; padding-top: 40px; text-align: center; }
+.hj-kaki p { font-size: 12px; color: var(--hj-muted); line-height: 1.4; margin-bottom: 12px !important; }
+.hj-tombol {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--hj-teks);
+  border: 1px solid var(--hj-garis);
+  font: 600 14px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.hj-tombol:hover:not(:disabled) { background: var(--hj-panel); }
+.hj-tombol:active:not(:disabled) { transform: scale(0.98); }
+.hj-tombol:disabled { opacity: 0.55; cursor: not-allowed; }
+.hj-tombol:focus-visible { outline: 2px solid var(--hj-benar); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hj-status svg path { animation: none; stroke-dashoffset: 0; }
+}
