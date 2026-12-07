@@ -1,23 +1,23 @@
 /* Semua class berawalan "hj-" agar tidak bentrok dengan App.css / index.css */
 .hj-layar {
-  --hj-bg: #12123a;
-  --hj-panel: #1b1b4f;
-  --hj-garis: #34346e;
-  --hj-teks: #f2f2fb;
-  --hj-muted: #b9b9dc;
-  --hj-benar: #5eead4;
-  --hj-salah: #fda4af;
-  --hj-poin: #fdba74;
+  --hj-bg: #f4f6fb;
+  --hj-panel: #ffffff;
+  --hj-garis: #e6e9f2;
+  --hj-teks: #14213d;
+  --hj-muted: #707991;
+  --hj-benar: #3566e7;
+  --hj-salah: #ef7d70;
+  --hj-poin: #3566e7;
 
   box-sizing: border-box;
   width: 100%;
   max-width: 420px;
-  min-height: 100dvh;
+  height: 100%;
   margin: 0 auto;
-  padding: 24px 22px 22px;
+  padding: 18px 22px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   background: var(--hj-bg);
   color: var(--hj-teks);
   font-family: inherit;
@@ -25,8 +25,54 @@
 }
 .hj-layar *, .hj-layar *::before, .hj-layar *::after { box-sizing: border-box; }
 .hj-layar p, .hj-layar h1, .hj-layar h2 { margin: 0; }
+.hj-header { display: flex; align-items: center; justify-content: space-between; }
+.hj-header h1 { font-size: 18px; }
+.hj-close { border: 0; background: transparent; color: var(--hj-teks); font-size: 24px; line-height: 1; cursor: pointer; }
 
-.hj-nomor { font-size: 12px; color: var(--hj-muted); }
+.hj-ringkasan {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 120px; border-radius: 20px; padding: 16px;
+  background: linear-gradient(135deg, #315edc, #3154cb); color: #fff;
+}
+.hj-skala {
+  width: 88px; height: 88px; flex: 0 0 88px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.38);
+}
+.hj-skala-isi {
+  width: 72px; height: 72px; border-radius: 50%; background: #fff;
+  display: grid; place-items: center; color: #3566e7;
+}
+.hj-skala-isi strong { font-size: 32px; }
+.hj-ringkasan-teks h2 { font-size: 19px; margin-bottom: 4px !important; }
+.hj-ringkasan-teks p { color: rgba(255,255,255,.88); font-size: 12px; line-height: 1.35; }
+.hj-ringkasan.hj-salah { background: linear-gradient(135deg, #ef7d70, #dc625e); }
+.hj-level h2, .hj-jawaban h2 { font-size: 13px; margin-bottom: 7px !important; }
+.hj-level-row { display: grid; grid-template-columns: 48px 1fr 38px; align-items: center; gap: 8px; margin: 7px 0; font-size: 11px; }
+.hj-level-row div { height: 7px; border-radius: 99px; background: #e8edf5; overflow: hidden; }
+.hj-level-row i { display: block; height: 100%; background: #45bd9a; border-radius: 99px; }
+.hj-level-row i.biru { background: #3566e7; }
+.hj-level-row i.oranye { background: #f0a24b; }
+.hj-level-row b { text-align: right; }
+.hj-pesan {
+  display: flex; gap: 10px; align-items: flex-start;
+  border-radius: 12px; background: #fff2d9; padding: 9px 12px;
+  color: #d07a24; font-size: 11px; line-height: 1.4;
+}
+.hj-pesan span { font-weight: 800; font-size: 18px; }
+.hj-pesan p { color: #b36a28; }
+.hj-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.hj-grid button {
+  height: 54px; border: 1px solid transparent; border-radius: 10px;
+  background: #e8edf5; color: #63708a; font-weight: 700; cursor: default;
+}
+.hj-grid button.benar { background: #3566e7; color: #fff; }
+.hj-grid button.salah { background: #fde6e5; color: #c44742; }
+.hj-grid button.aktif { border: 1.5px solid #14213d; }
+.hj-utama {
+  width: 100%; min-height: 44px; border: 0; border-radius: 10px;
+  background: #3566e7; color: #fff; font-weight: 700; cursor: pointer;
+}
 
 .hj-status {
   border-radius: 18px;
@@ -64,7 +110,24 @@
 .hj-judul-kecil { font-size: 12px; font-weight: 700; margin-bottom: 8px !important; }
 .hj-isi { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
-.hj-kaki { margin-top: auto; padding-top: 40px; text-align: center; }
+.hj-kaki {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 0;
+  padding-top: 0;
+  text-align: center;
+}
+.hj-kaki button {
+  height: 42px;
+  border: 1px solid var(--hj-garis);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--hj-teks);
+  font-weight: 600;
+  cursor: pointer;
+}
+.hj-kaki button:disabled { opacity: .55; cursor: default; }
 .hj-kaki p { font-size: 12px; color: var(--hj-muted); line-height: 1.4; margin-bottom: 12px !important; }
 .hj-tombol {
   width: 100%;

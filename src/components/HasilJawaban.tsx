@@ -10,26 +10,39 @@ export interface HasilJawabanProps {
   peringkat?: number;
   totalPoin?: number;
   pembahasan?: string;
-  catatan?: string;
   labelKembali?: string;
+  hasilSoal?: (boolean | null)[];
+  judulLatihan?: string;
+  final?: boolean;
   onKembali?: () => void;
+  onUlangiSalah?: () => void;
+  onPeringkat?: () => void;
 }
 
 export default function HasilJawaban({
   nomor = 3,
   total = 10,
   benar = true,
-  poinDapat = 120,
+  poinDapat = 10,
   waktuDetik = 6,
   peringkat = 2,
-  totalPoin = 940,
+  totalPoin = 0,
   pembahasan = "S10 = 10/2 × (2 × 2 + 9 × 2) = 5 × 22 = 110",
-  catatan = "Soal berikutnya muncul saat guru melanjutkan di smartboard.",
   labelKembali = "Kembali ke soal (simulasi)",
+  hasilSoal = [],
+  judulLatihan = "Barisan dan deret",
+  final = false,
   onKembali,
+  onUlangiSalah,
+  onPeringkat,
 }: HasilJawabanProps) {
   // Total poin dihitung dari total akhir dikurangi poin yang baru diperoleh.
   const awal = totalPoin - (benar ? poinDapat : 0);
+  const nomorSalah = hasilSoal.flatMap((status, index) => status === false ? [index + 1] : []);
+  const jumlahBenar = hasilSoal.filter((status) => status === true).length;
+  const aksiUtama = final && nomorSalah.length > 0 ? onUlangiSalah : onKembali;
+  const labelUtama =
+    final && nomorSalah.length > 0 ? "Ulangi jawaban yang salah" : labelKembali;
   const [poinTampil, setPoinTampil] = useState(awal);
 
   useEffect(() => {
@@ -71,39 +84,83 @@ export default function HasilJawaban({
 
   return (
     <section className="hj-layar" aria-labelledby="hj-judul">
-      <p className="hj-nomor">Soal {nomor} / {total}</p>
+      <header className="hj-header">
+        <h1 id="hj-judul">Hasil latihan</h1>
+        <button type="button" className="hj-close" aria-label="Tutup hasil" onClick={onKembali} disabled={!onKembali}>×</button>
+      </header>
 
-      <div className={`hj-status ${benar ? "" : "hj-salah"}`} role="status" aria-live="polite">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={benar ? "M5 13l4 4L19 7" : "M6 6l12 12M18 6L6 18"} />
-        </svg>
-        <h1 id="hj-judul">{benar ? "Benar!" : "Salah"}</h1>
+      <div className={`hj-ringkasan ${benar ? "" : "hj-salah"}`} role="status" aria-live="polite">
+        <div className="hj-skala">
+          <div className="hj-skala-isi">
+            <strong>{poinTampil}</strong>
+          </div>
+        </div>
+        <div className="hj-ringkasan-teks">
+          <h2>
+            {final ? "Latihan selesai, Wica!" : benar ? "Bagus, Wica!" : "Coba lagi, Wica!"}
+          </h2>
+          <p>{final ? judulLatihan : benar ? judulLatihan : "Masih ada jawaban yang salah"}</p>
+          <p>
+            {final
+              ? `Skor akhir: ${totalPoin} poin · ${jumlahBenar}/${total} benar`
+              : benar
+                ? `+${poinDapat} poin dalam ${waktuDetik} detik`
+                : "0 poin · Pelajari pembahasannya"}
+          </p>
+        </div>
+      </div>
+
+      <div className="hj-level">
+        <h2>Per level berpikir</h2>
+        <div className="hj-level-row">
+          <span>C1-C2</span><div><i style={{ width: "100%" }} /></div><b>100%</b>
+        </div>
+        <div className="hj-level-row">
+          <span>C3</span><div><i className="biru" style={{ width: "75%" }} /></div><b>75%</b>
+        </div>
+        <div className="hj-level-row">
+          <span>C4</span><div><i className="oranye" style={{ width: "50%" }} /></div><b>50%</b>
+        </div>
+      </div>
+
+      <div className="hj-pesan">
+        <span>!</span>
         <p>
-          +{benar ? poinDapat : 0} poin · menjawab dalam {waktuDetik} detik
+          <b>{nomorSalah.length > 0 ? `Ada ${nomorSalah.length} jawaban yang salah.` : "Semua jawabanmu benar!"}</b>
+          <br />
+          {nomorSalah.length > 0
+            ? `Coba bahas ulang nomor ${nomorSalah.join(", ")} sebelum lanjut.`
+            : "Pertahankan hasil bagusmu."}
         </p>
       </div>
 
-      <div className="hj-baris">
-        <div className="hj-kotak">
-          <p className="hj-label">Peringkat</p>
-          <p className="hj-nilai">#{peringkat}</p>
-        </div>
-        <div className="hj-kotak">
-          <p className="hj-label">Total poin</p>
-          <p className="hj-nilai hj-poin">{poinTampil}</p>
+      <div className="hj-jawaban">
+        <h2>Jawabanmu</h2>
+        <div className="hj-grid">
+          {Array.from({ length: total }, (_, index) => index).map((index) => {
+            const item = index + 1
+            const status = hasilSoal[index]
+            const statusClass = status === true ? "benar" : status === false ? "salah" : "belum"
+            return (
+            <button
+              type="button"
+              key={item}
+              className={`${statusClass} ${item === nomor ? "aktif" : ""}`}
+              disabled
+            >
+              {item}
+            </button>
+            )
+          })}
         </div>
       </div>
 
-      <div className="hj-kotak">
-        <h2 className="hj-judul-kecil">Pembahasan</h2>
-        <p className="hj-isi">{pembahasan}</p>
-      </div>
-
+      <button type="button" className="hj-utama" onClick={aksiUtama} disabled={!aksiUtama}>
+        {labelUtama}
+      </button>
       <div className="hj-kaki">
-        <p>{catatan}</p>
-        <button type="button" className="hj-tombol" onClick={onKembali} disabled={!onKembali}>
-          {labelKembali}
-        </button>
+        <button type="button" onClick={onKembali}>{final ? "Kembali ke latihan" : "Lihat pembahasan"}</button>
+        <button type="button" onClick={onPeringkat} disabled={!onPeringkat}>Peringkat</button>
       </div>
     </section>
   );

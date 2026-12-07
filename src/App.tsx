@@ -1,7 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { DAFTAR_SOAL, WAKTU_PER_SOAL } from '../data/soalContoh'
+import {
+  DAFTAR_SOAL,
+  SOAL_BIOLOGI,
+  SOAL_FUNGSI,
+  SOAL_SEJARAH,
+  WAKTU_PER_SOAL,
+} from '../data/soalContoh'
+import type { Soal } from '../data/soalContoh'
 import HasilJawaban from './components/HasilJawaban'
+
+function playTone(
+  context: AudioContext,
+  output: AudioNode,
+  frequency: number,
+  duration: number,
+  volume: number,
+  delay = 0,
+) {
+  const startAt = context.currentTime + delay
+  const oscillator = context.createOscillator()
+  const gain = context.createGain()
+  oscillator.type = 'sine'
+  oscillator.frequency.setValueAtTime(frequency, startAt)
+  gain.gain.setValueAtTime(0.0001, startAt)
+  gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.025)
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration)
+  oscillator.connect(gain)
+  gain.connect(output)
+  oscillator.start(startAt)
+  oscillator.stop(startAt + duration)
+}
 
 // ============ ADU (Arena Duel Ilmu) — semua dalam SATU file agar mudah dijalankan ============
 // Untuk memecah jadi banyak file nanti, cukup pindahkan tiap bagian di bawah ini.
@@ -63,6 +92,7 @@ const CSS = `
 /* ===== Beranda (satu halaman, tanpa scroll) ===== */
 .adu .content{flex:1;min-height:0;overflow:hidden;padding:14px 16px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .adu .top{display:flex;align-items:center;gap:10px}
+.adu .profile-link{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
 .adu .avatar{width:38px;height:38px;border-radius:12px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .adu .who small{display:block;font-size:11px;color:var(--muted)}
 .adu .who b{font-size:20px;font-weight:600}
@@ -84,10 +114,10 @@ const CSS = `
 .adu .room small{font-size:11px;color:var(--muted)}
 .adu .room .ar{margin-left:auto;color:var(--blue);display:flex}
 .adu .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.adu .stat{background:var(--card);border-radius:16px;padding:12px}
+.adu .stat{width:100%;text-align:left;cursor:pointer;background:var(--card);border-radius:16px;padding:12px}
 .adu .stat small{font-size:11px;color:var(--muted);display:block}
 .adu .stat b{font-size:26px;font-weight:700;display:block;margin:2px 0 6px;line-height:1.1}
-.adu .stat .pb{height:3px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.adu .stat .pb{display:block;height:3px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:6px}
 .adu .stat .pb i{display:block;height:100%;border-radius:9px}
 .adu .stat em{font-style:normal;font-size:10px;color:var(--muted)}
 .adu .stat em.up{color:var(--teal);font-weight:600}
@@ -95,13 +125,14 @@ const CSS = `
 .adu .sec h3{font-size:15px;font-weight:600}
 .adu .sec button{font-size:12px;color:var(--blue);font-weight:500}
 .adu .list{display:flex;flex-direction:column;gap:10px}
-.adu .ex{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.adu .ex{width:100%;text-align:left;color:var(--text);background:var(--card);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.adu button.ex{cursor:pointer}
 .adu .chip{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .adu .chip.o{background:var(--chip-o);color:#c2701f}
 .adu .chip.g{background:var(--chip-g);color:#14867a}
 .adu .ex .t b{font-size:14px;font-weight:600;display:block}
 .adu .ex .t small{font-size:11px;color:var(--muted)}
-.adu .play{margin-left:auto;background:var(--teal);color:#fff;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;transition:filter .15s}
+.adu .play{display:flex;align-items:center;margin-left:auto;background:var(--teal);color:#fff;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;transition:filter .15s}
 .adu .play:hover{filter:brightness(.93)}
 
 /* ===== Navigasi bawah ===== */
@@ -109,23 +140,128 @@ const CSS = `
 .adu .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px}
 .adu .nav button.on{color:var(--blue);font-weight:600}
 
-/* ===== Placeholder ===== */
-.adu .ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:30px}
-.adu .ph h2{color:var(--text);font-size:22px}
+/* ===== Profil ===== */
+.adu .profil-screen{position:absolute;inset:0;bottom:66px;overflow-y:auto;background:var(--bg);padding:18px 16px}
+.adu .profil-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.adu .profil-header h1{font-size:24px}
+.adu .profil-banner{background:var(--blue);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.adu .profil-identitas{display:flex;align-items:center;gap:13px}
+.adu .profil-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:18px;background:var(--teal);display:grid;place-items:center;font-size:21px;font-weight:700}
+.adu .profil-identitas h2{font-size:21px;margin-bottom:3px}
+.adu .profil-identitas p{font-size:11px;color:rgba(255,255,255,.82);line-height:1.4}
+.adu .profil-label{display:inline-block;margin-top:13px;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.16);font-size:11px}
+.adu .profil-statistik{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.adu .profil-stat{min-width:0;background:var(--card);border-radius:13px;padding:11px 9px}
+.adu .profil-stat small{display:block;color:var(--muted);font-size:10px}
+.adu .profil-stat b{display:block;margin-top:5px;font-size:20px}
+.adu .profil-stat em{display:block;margin-top:2px;color:var(--muted);font-size:9px;font-style:normal}
+.adu .profil-subjudul{font-size:14px;margin:0 0 8px}
+.adu .profil-detail{background:var(--card);border-radius:14px;padding:4px 14px;margin-bottom:16px}
+.adu .profil-detail-row{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);font-size:11px}
+.adu .profil-detail-row:last-child{border-bottom:0}
+.adu .profil-detail-row span{color:var(--muted)}
+.adu .profil-detail-row b{text-align:right;font-size:11px}
+.adu .profil-pintasan{display:grid;gap:8px}
+.adu .profil-pintasan button{height:48px;width:100%;display:flex;align-items:center;gap:10px;padding:0 13px;border-radius:12px;background:var(--card);color:var(--text);text-align:left;font-size:12px}
+.adu .profil-pintasan button svg{color:var(--blue)}
+.adu .profil-pintasan button .arrow{margin-left:auto;color:var(--muted)}
 
 /* ===== Kuis room ===== */
-.adu .quiz-screen{position:absolute;inset:0;overflow:auto;padding:24px 18px;background:var(--bg)}
+.adu .quiz-screen{position:absolute;inset:0;overflow:hidden;padding:0;background:var(--bg)}
 .adu .quiz-screen > .hj-layar{min-height:0;height:100%;margin:0 auto}
-.adu .quiz-card{width:100%;max-width:420px;margin:auto;background:var(--card);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.adu .quiz-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}
-.adu .quiz-card h1{font-size:22px;line-height:1.35;color:var(--text)}
-.adu .quiz-options{display:grid;gap:10px}
-.adu .quiz-option{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:left}
-.adu .quiz-option.benar{background:var(--chip-g);border-color:var(--teal);color:var(--text)}
-.adu .quiz-option.salah{background:var(--chip-o);border-color:var(--orange);color:var(--text)}
+.adu .quiz-card{width:100%;max-width:420px;height:100%;margin:auto;background:var(--bg);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.adu .quiz-meta{display:flex;align-items:center;justify-content:flex-start;gap:10px;color:var(--text);font-size:14px}
+.adu .quiz-meta button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);display:grid;place-items:center}
+.adu .quiz-keterangan{display:flex;flex-direction:column}
+.adu .quiz-keterangan b{font-size:13px}
+.adu .quiz-keterangan small{color:var(--muted);font-size:11px}
+.adu .quiz-progress{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.adu .quiz-progress i{height:5px;border-radius:99px;background:#dfe4ed}
+.adu .quiz-progress i.done{background:var(--teal)}
+.adu .quiz-progress i.now{background:var(--teal)}
+.adu .quiz-card h1{font-size:20px;line-height:1.35;color:var(--text);margin:8px 0 4px}
+.adu .quiz-options{display:grid;gap:9px}
+.adu .quiz-option{min-height:55px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;display:flex;align-items:center;gap:12px;font-weight:600}
+.adu .quiz-option span{width:34px;height:34px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--text)}
+.adu .quiz-option.benar{background:#3566e7;border-color:#3566e7;color:#fff}
+.adu .quiz-option.benar span{background:rgba(255,255,255,.2);color:#fff}
+.adu .quiz-option.salah{background:#fde6e5;border-color:#e66a63;color:#b83d38}
+.adu .quiz-option.salah span{background:#fff;color:#b83d38}
 .adu .quiz-option:disabled{cursor:default}
+.adu .quiz-confidence{margin-top:auto}
+.adu .quiz-confidence p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.adu .quiz-confidence .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.adu .quiz-confidence button{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
+.adu .quiz-confidence button.active{border-color:var(--orange);background:var(--chip-o)}
+.adu .quiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.adu .quiz-actions button{height:48px;border-radius:10px;font-weight:600}
+.adu .quiz-actions .prev{border:1px solid var(--line);background:var(--card);color:var(--text)}
+.adu .quiz-actions .next{border:0;background:#cbd5ed;color:#fff}
+.adu .quiz-actions .next.ready{background:var(--blue)}
 .adu .quiz-feedback{color:var(--muted);font-size:14px;min-height:20px}
 .adu .quiz-finish{text-align:center}
+
+/* ===== Latihan ===== */
+.adu .latihan-screen{position:absolute;inset:0;bottom:66px;overflow:hidden;background:var(--bg);padding:18px 16px}
+.adu .latihan-screen h1{font-size:24px;margin-bottom:4px}
+.adu .latihan-intro{font-size:12px;color:var(--muted);margin-bottom:14px}
+.adu .latihan-tabs{display:flex;gap:8px;margin-bottom:14px}
+.adu .latihan-tabs button{height:34px;padding:0 14px;border-radius:18px;background:#e8ecf6;color:var(--text);font-size:12px}
+.adu .latihan-tabs button.active{background:var(--blue);color:#fff}
+.adu .latihan-current{background:var(--blue);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.adu .latihan-current h2{font-size:15px;margin:8px 0}
+.adu .latihan-current p{font-size:11px;color:rgba(255,255,255,.8)}
+.adu .latihan-progress{height:7px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:10px 0}
+.adu .latihan-progress i{display:block;height:100%;background:#fff;border-radius:99px}
+.adu .latihan-current button{width:100%;height:44px;border-radius:10px;background:#fff;color:var(--blue);font-weight:700}
+.adu .latihan-section-title{font-size:14px;margin:2px 0 8px}
+.adu .latihan-list{display:grid;gap:9px}
+.adu .latihan-item{height:70px;border-radius:14px;background:var(--card);display:flex;align-items:center;gap:11px;padding:8px 10px}
+.adu button.latihan-item{width:100%;text-align:left;color:var(--text);cursor:pointer}
+.adu .latihan-item .bab{width:44px;height:44px;border-radius:10px;background:var(--chip-o);color:#c2701f;display:grid;place-items:center;font-size:11px;font-weight:700}
+.adu .latihan-item.green .bab{background:var(--chip-g);color:#14867a}
+.adu .latihan-item.blue .bab{background:#e2eaff;color:#315edc}
+.adu .latihan-item-text{min-width:0}
+.adu .latihan-item-text b{display:block;font-size:13px}
+.adu .latihan-item-text small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.adu .latihan-status{margin-left:auto;font-size:10px;color:var(--blue);background:#edf2ff;padding:5px 8px;border-radius:8px}
+.adu .latihan-status.done{color:#14867a;background:var(--chip-g)}
+
+/* ===== Peringkat ===== */
+.adu .peringkat-screen{position:absolute;inset:0;bottom:66px;overflow-y:auto;background:var(--bg);padding:18px 16px 8px}
+.adu .peringkat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.adu .peringkat-head h1{font-size:22px}
+.adu .peringkat-head small{color:var(--muted);font-size:10px}
+.adu .peringkat-tabs{height:36px;display:grid;grid-template-columns:1fr 1fr;background:#e8ecf6;border-radius:10px;padding:4px;margin-bottom:10px}
+.adu .peringkat-tabs button{border-radius:8px;font-size:12px}
+.adu .peringkat-tabs button.active{background:#fff;color:var(--text);font-weight:700}
+.adu .periode-tabs{display:flex;gap:7px;margin-bottom:8px}
+.adu .periode-tabs button{height:30px;padding:0 12px;border:1px solid #dfe5f1;border-radius:18px;background:#fff;color:#34405d;font-size:10px}
+.adu .periode-tabs button.active{background:#172449;border-color:#172449;color:#fff;font-weight:600}
+.adu .podium{height:174px;position:relative;margin-bottom:8px}
+.adu .podium-person{position:absolute;top:0;bottom:0;width:min(32%,92px);display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10px}
+.adu .podium-person .person-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--teal);background:#bdf1e4;color:#16484d;font-size:16px;font-weight:800}
+.adu .podium-person.first{left:50%;transform:translateX(-50%)}
+.adu .podium-person.first .person-avatar{width:66px;height:66px;border-color:#f2bd73;background:#ffe4b8;color:#8a4f18}
+.adu .podium-person.second{left:20%;top:26px;transform:translateX(-50%)}
+.adu .podium-person.second .person-avatar{border-color:#3566e7;background:#31c4b1}
+.adu .podium-person.third{left:80%;top:44px;transform:translateX(-50%)}
+.adu .podium-person.third .person-avatar{border-color:#9f8bf0;background:#ddd6ff}
+.adu .podium-person b{margin-top:5px}
+.adu .podium-person small{color:var(--muted)}
+.adu .podium-person em{position:absolute;left:0;right:0;bottom:0;height:52px;display:grid;place-items:start center;padding-top:8px;border-radius:12px 12px 0 0;background:#dce7f7;color:var(--text);font-size:18px;font-style:normal;font-weight:700}
+.adu .podium-person.first em{height:74px;background:#3566e7;color:#fff}
+.adu .podium-person.third em{height:40px}
+.adu .peringkat-list{display:grid;gap:7px}
+.adu .peringkat-row{height:46px;border-radius:11px;background:var(--card);display:grid;grid-template-columns:22px 28px minmax(0,1fr) 28px 34px;align-items:center;gap:4px;padding:0 10px;font-size:11px}
+.adu .peringkat-row .rank-number{color:#40506d}
+.adu .peringkat-row .initials{width:28px;height:28px;border-radius:50%;background:#eef1f7;display:grid;place-items:center;font-size:10px;font-weight:600}
+.adu .peringkat-row .student-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adu .peringkat-row .movement{color:#586783;font-size:9px;white-space:nowrap}
+.adu .peringkat-row b{text-align:right;font-size:11px}
+.adu .peringkat-row.me{height:40px;grid-template-columns:32px minmax(0,1fr) 36px;background:#172449;color:#fff}
+.adu .peringkat-row.me .rank-number{color:#fff;font-weight:700}
+.adu .peringkat-row.me .student-name{font-weight:500}
 
 /* ===== Modal & toast ===== */
 .adu .modal{position:absolute;inset:0;background:rgba(10,15,35,.55);display:flex;align-items:flex-end;z-index:20}
@@ -166,21 +302,88 @@ const CSS = `
 }
 `
 
-type Screen = 'splash' | 'beranda' | 'latihan' | 'kuis' | 'hasil' | 'peringkat' | 'profil'
+type Screen = 'splash' | 'beranda' | 'latihan' | 'kuis' | 'peringkat' | 'profil'
 
 interface Latihan {
+  id: string
   bab: string
   warna: 'o' | 'g'
   judul: string
   info: string
 }
 
+type MataPelajaran = 'Matematika' | 'Biologi' | 'Sejarah'
+
+interface PaketLatihan {
+  id: string
+  kode: string
+  bab: string
+  mapel: MataPelajaran
+  warna: 'orange' | 'green' | 'blue'
+  judul: string
+  info: string
+  status: string
+  soal: Soal[]
+}
+
 // Ganti dengan data dari backend / API nanti
-const USER = { nama: 'Rara', kelas: 'XI IPA 2 · SMA [Nama]' }
+const USER = {
+  nama: 'Wica',
+  kelas: 'PTIC 5',
+  institusi: 'Universitas Nurul Huda',
+  guru: 'Uli Rizki, M.pd',
+}
 
 const LATIHAN: Latihan[] = [
-  { bab: 'Bab 3', warna: 'o', judul: 'Barisan dan deret', info: 'Matematika · 10 soal · lanjutkan 6/10' },
-  { bab: 'Bab 2', warna: 'g', judul: 'Sistem gerak manusia', info: 'Biologi · 12 soal · baru' },
+  { id: 'barisan-deret', bab: 'Bab 3', warna: 'o', judul: 'Barisan dan deret', info: 'Matematika · 10 soal · lanjutkan 6/10' },
+  { id: 'sistem-gerak', bab: 'Bab 1', warna: 'g', judul: 'Sistem gerak manusia', info: 'Biologi · 12 soal · baru' },
+]
+
+const PAKET_LATIHAN: PaketLatihan[] = [
+  {
+    id: 'barisan-deret',
+    kode: 'B3',
+    bab: 'Bab 3',
+    mapel: 'Matematika',
+    warna: 'orange',
+    judul: 'Barisan dan deret',
+    info: 'Matematika · 10 soal · C1-C4',
+    status: 'Sedang',
+    soal: DAFTAR_SOAL,
+  },
+  {
+    id: 'fungsi',
+    kode: 'B2',
+    bab: 'Bab 2',
+    mapel: 'Matematika',
+    warna: 'blue',
+    judul: 'Fungsi',
+    info: 'Matematika · 12 soal · nilai terbaik 80',
+    status: 'Selesai',
+    soal: SOAL_FUNGSI,
+  },
+  {
+    id: 'sistem-gerak',
+    kode: 'BIO',
+    bab: 'Bab 1',
+    mapel: 'Biologi',
+    warna: 'green',
+    judul: 'Sistem gerak manusia',
+    info: 'Biologi · 12 soal · C1-C4',
+    status: 'Baru',
+    soal: SOAL_BIOLOGI,
+  },
+  {
+    id: 'pergerakan-nasional',
+    kode: 'SEJ',
+    bab: 'Bab 1',
+    mapel: 'Sejarah',
+    warna: 'orange',
+    judul: 'Pergerakan nasional',
+    info: 'Sejarah · 8 soal · C1-C4',
+    status: 'Baru',
+    soal: SOAL_SEJARAH,
+  },
 ]
 
 const IconStar = () => (
@@ -343,9 +546,10 @@ interface BerandaProps {
   onToast: (pesan: string) => void
   onNavigate: (layar: Screen) => void
   onEnterRoom: (kode: string) => void
+  onStartLatihan: (latihan: PaketLatihan) => void
 }
 
-function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
+function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaProps) {
   const [bellRead, setBellRead] = useState(false)
   const [siswa, setSiswa] = useState(18)
   const [joined, setJoined] = useState(false)
@@ -362,15 +566,26 @@ function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
     // onNavigate('speedclash') // ← sambungkan ke layar game nanti
   }
 
+  const mulaiLatihan = (id: string) => {
+    const latihan = PAKET_LATIHAN.find((item) => item.id === id)
+    if (!latihan) {
+      onToast('Latihan tidak tersedia')
+      return
+    }
+    onStartLatihan(latihan)
+  }
+
   return (
     <section className="screen with-nav">
       <div className="content">
         <div className="top">
-          <div className="avatar">{USER.nama.slice(0, 2).toUpperCase()}</div>
-          <div className="who">
-            <small>{USER.kelas}</small>
+          <button type="button" className="profile-link" onClick={() => onNavigate('profil')}>
+            <span className="avatar">{USER.nama.slice(0, 2).toUpperCase()}</span>
+            <span className="who">
+            <small>{USER.kelas} · {USER.institusi}</small>
             <b>Hai, {USER.nama}</b>
-          </div>
+            </span>
+          </button>
           <button
             className={`bell ${bellRead ? 'read' : ''}`}
             aria-label="Notifikasi"
@@ -389,9 +604,9 @@ function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
           <h2>
             Speed Clash
             <br />
-            Matematika · Bab 3
+            Arena Duel Ilmu
           </h2>
-          <p>[Nama Guru] · {siswa} siswa sudah bergabung</p>
+          <p>{USER.guru} · {siswa} siswa sudah bergabung</p>
           <button className="join" onClick={gabung}>
             {joined ? 'Sudah bergabung' : 'Gabung sekarang'}
             <span className="go">
@@ -414,24 +629,24 @@ function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
         </button>
 
         <div className="stats">
-          <div className="stat">
+          <button type="button" className="stat" onClick={() => onNavigate('peringkat')}>
             <small>Poin minggu ini</small>
             <b>940</b>
-            <div className="pb"><i style={{ width: '70%', background: 'var(--orange)' }} /></div>
+            <span className="pb"><i style={{ width: '70%', background: 'var(--orange)' }} /></span>
             <em className="up">+20%</em>
-          </div>
-          <div className="stat">
+          </button>
+          <button type="button" className="stat" onClick={() => onNavigate('peringkat')}>
             <small>Peringkat kelas</small>
             <b>#2</b>
-            <div className="pb"><i style={{ width: '94%', background: 'var(--teal)' }} /></div>
+            <span className="pb"><i style={{ width: '94%', background: 'var(--teal)' }} /></span>
             <em>dari 32</em>
-          </div>
-          <div className="stat">
+          </button>
+          <button type="button" className="stat" onClick={() => onNavigate('latihan')}>
             <small>Akurasi</small>
             <b>78%</b>
-            <div className="pb"><i style={{ width: '78%', background: 'var(--blue)' }} /></div>
+            <span className="pb"><i style={{ width: '78%', background: 'var(--blue)' }} /></span>
             <em>4 hari beruntun</em>
-          </div>
+          </button>
         </div>
 
         <div className="sec">
@@ -440,22 +655,14 @@ function Beranda({ onToast, onNavigate, onEnterRoom }: BerandaProps) {
         </div>
         <div className="list">
           {LATIHAN.map((l) => (
-            <div className="ex" key={l.judul}>
-              <div className={`chip ${l.warna}`}>{l.bab}</div>
-              <div className="t">
+            <button type="button" className="ex" key={l.judul} onClick={() => mulaiLatihan(l.id)}>
+              <span className={`chip ${l.warna}`}>{l.bab}</span>
+              <span className="t">
                 <b>{l.judul}</b>
                 <small>{l.info}</small>
-              </div>
-              <button
-                className="play"
-                onClick={() => {
-                  onToast('Memulai: ' + l.judul)
-                  // onNavigate('kuis') // ← sambungkan ke layar kuis nanti
-                }}
-              >
-                Main
-              </button>
-            </div>
+              </span>
+              <span className="play">Main</span>
+            </button>
           ))}
         </div>
       </div>
@@ -498,13 +705,80 @@ function BottomNav({ active, onChange }: BottomNavProps) {
   )
 }
 
-function Kuis({ roomCode, onExit }: { roomCode: string; onExit: () => void }) {
+function Kuis({
+  roomCode,
+  soalList,
+  judulLatihan,
+  onExit,
+  onAnswerSound,
+  onPeringkat,
+}: {
+  roomCode: string
+  soalList: Soal[]
+  judulLatihan: string
+  onExit: () => void
+  onAnswerSound: (benar: boolean) => void
+  onPeringkat: () => void
+}) {
+  const [soalAktif, setSoalAktif] = useState(soalList)
   const [nomor, setNomor] = useState(0)
   const [jawaban, setJawaban] = useState<number | null>(null)
   const [sisaWaktu, setSisaWaktu] = useState(WAKTU_PER_SOAL)
   const [skor, setSkor] = useState(0)
+  const [hasilSoal, setHasilSoal] = useState<(boolean | null)[]>(() =>
+    soalAktif.map(() => null),
+  )
   const [selesai, setSelesai] = useState(false)
-  const soal = DAFTAR_SOAL[nomor]
+  const [keyakinan, setKeyakinan] = useState('')
+  const jawabanDicatat = useRef(false)
+  const timerLanjut = useRef<number | undefined>(undefined)
+  const soal = soalAktif[nomor]
+
+  const lanjutkanSoal = useCallback(() => {
+    timerLanjut.current = undefined
+    if (nomor === soalAktif.length - 1) {
+      setSelesai(true)
+      return
+    }
+    setNomor((nilai) => nilai + 1)
+    setJawaban(null)
+    setSisaWaktu(WAKTU_PER_SOAL)
+    setKeyakinan('')
+  }, [nomor, soalAktif.length])
+
+  const pilihJawaban = useCallback((pilihan: number) => {
+    if (jawabanDicatat.current || selesai) return
+    jawabanDicatat.current = true
+    setJawaban(pilihan)
+    const benar = pilihan === soal.benar
+    if (pilihan >= 0) onAnswerSound(benar)
+    setHasilSoal((hasil) => hasil.map((status, index) => index === nomor ? benar : status))
+    if (benar) setSkor((nilai) => nilai + 10)
+    timerLanjut.current = window.setTimeout(lanjutkanSoal, pilihan === -1 ? 0 : 900)
+  }, [lanjutkanSoal, nomor, onAnswerSound, selesai, soal.benar])
+
+  const ulangiJawabanSalah = () => {
+    const soalSalah = soalAktif.filter((_, index) => hasilSoal[index] === false)
+    if (soalSalah.length === 0) return
+    if (timerLanjut.current !== undefined) window.clearTimeout(timerLanjut.current)
+    timerLanjut.current = undefined
+    jawabanDicatat.current = false
+    setSoalAktif(soalSalah)
+    setNomor(0)
+    setJawaban(null)
+    setSisaWaktu(WAKTU_PER_SOAL)
+    setHasilSoal(soalSalah.map(() => null))
+    setSelesai(false)
+    setKeyakinan('')
+  }
+
+  useEffect(() => {
+    jawabanDicatat.current = false
+  }, [nomor])
+
+  useEffect(() => () => {
+    if (timerLanjut.current !== undefined) window.clearTimeout(timerLanjut.current)
+  }, [])
 
   useEffect(() => {
     if (jawaban !== null || selesai) return
@@ -517,70 +791,95 @@ function Kuis({ roomCode, onExit }: { roomCode: string; onExit: () => void }) {
   }, [jawaban, selesai, nomor])
 
   useEffect(() => {
-    if (sisaWaktu === 0 && jawaban === null) setJawaban(-1)
-  }, [sisaWaktu, jawaban])
-
-  const pilihJawaban = (pilihan: number) => {
-    if (jawaban !== null) return
-    setJawaban(pilihan)
-    if (pilihan === soal.benar) setSkor((nilai) => nilai + 1)
-  }
-
-  const lanjut = () => {
-    if (nomor === DAFTAR_SOAL.length - 1) {
-      setSelesai(true)
-      return
+    if (sisaWaktu === 0 && jawaban === null) {
+      pilihJawaban(-1)
     }
-
-    setNomor((nilai) => nilai + 1)
-    setJawaban(null)
-    setSisaWaktu(WAKTU_PER_SOAL)
-  }
+  }, [sisaWaktu, jawaban, nomor, pilihJawaban])
 
   return (
     <section className="screen quiz-screen">
       {selesai ? (
-        <div className="quiz-card quiz-finish">
-          <h1>Latihan selesai</h1>
-          <p>Skor kamu: {skor} dari {DAFTAR_SOAL.length} soal.</p>
-          <button className="btn" onClick={onExit}>Kembali ke beranda</button>
-        </div>
-      ) : jawaban !== null ? (
         <HasilJawaban
           nomor={nomor + 1}
-          total={DAFTAR_SOAL.length}
+          total={soalAktif.length}
           benar={jawaban === soal.benar}
-          poinDapat={jawaban === soal.benar ? 120 : 0}
+          poinDapat={jawaban === soal.benar ? 10 : 0}
           waktuDetik={WAKTU_PER_SOAL - sisaWaktu}
           peringkat={1}
-          totalPoin={skor * 120}
+          totalPoin={skor}
+          hasilSoal={hasilSoal}
+          judulLatihan={judulLatihan}
+          final
           pembahasan={`Jawaban yang benar adalah ${soal.pilihan[soal.benar]}.`}
-          catatan={
-            nomor === DAFTAR_SOAL.length - 1
-              ? 'Semua soal sudah dijawab.'
-              : 'Lanjutkan ke soal berikutnya saat siap.'
-          }
-          labelKembali={nomor === DAFTAR_SOAL.length - 1 ? 'Lihat skor akhir' : 'Soal berikutnya'}
-          onKembali={lanjut}
+          labelKembali={roomCode ? 'Kembali ke beranda' : 'Kembali ke latihan'}
+          onKembali={onExit}
+          onUlangiSalah={ulangiJawabanSalah}
+          onPeringkat={onPeringkat}
         />
       ) : (
         <div className="quiz-card">
           <div className="quiz-meta">
-            <span>Room {roomCode} · Soal {nomor + 1}/{DAFTAR_SOAL.length}</span>
-            <span>Sisa {sisaWaktu} dtk</span>
+            <button type="button" aria-label="Kembali" onClick={onExit}>‹</button>
+            <div className="quiz-keterangan">
+              <b>{judulLatihan}</b>
+              <small>Soal {nomor + 1} dari {soalAktif.length}</small>
+            </div>
           </div>
-          <p className="quiz-feedback">Mode contoh lokal</p>
+          <div
+            className="quiz-progress"
+            style={{ gridTemplateColumns: `repeat(${soalAktif.length}, minmax(0, 1fr))` }}
+            aria-label={`Soal ${nomor + 1} dari ${soalAktif.length}`}
+          >
+            {soalAktif.map((_, index) => (
+              <i key={index} className={index < nomor ? 'done' : index === nomor ? 'now' : ''} />
+            ))}
+          </div>
+          <div className="quiz-meta">
+            <span>{roomCode ? `Room ${roomCode}` : 'Latihan mandiri'}</span>
+            <span style={{ marginLeft: 'auto', color: 'var(--danger)' }}>{sisaWaktu} dtk</span>
+          </div>
           <h1>{soal.tanya}</h1>
           <div className="quiz-options">
-            {soal.pilihan.map((opsi, index) => (
-              <button
-                key={opsi}
-                className="quiz-option"
-                onClick={() => pilihJawaban(index)}
-              >
-                {String.fromCharCode(65 + index)}. {opsi}
-              </button>
-            ))}
+            {soal.pilihan.map((opsi, index) => {
+              const dipilih = jawaban === index
+              const statusJawaban = dipilih
+                ? jawaban === soal.benar ? 'benar' : 'salah'
+                : ''
+              return (
+                <button
+                  type="button"
+                  key={opsi}
+                  className={`quiz-option ${statusJawaban}`}
+                  onClick={() => pilihJawaban(index)}
+                  disabled={jawaban !== null}
+                  aria-pressed={dipilih}
+                >
+                  <span>{String.fromCharCode(65 + index)}</span>
+                  {opsi}
+                </button>
+              )
+            })}
+          </div>
+          <div className="quiz-confidence">
+            <p>Seberapa yakin dengan jawabanmu?</p>
+            <div className="choices">
+              {['Ragu', 'Cukup yakin', 'Yakin'].map((pilihan) => (
+                <button
+                  type="button"
+                  key={pilihan}
+                  className={keyakinan === pilihan ? 'active' : ''}
+                  onClick={() => setKeyakinan(pilihan)}
+                >
+                  {pilihan}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="quiz-actions">
+            <button type="button" className="prev" disabled={nomor === 0}>Pertunjuk</button>
+            <button type="button" className={`next ${jawaban !== null ? 'ready' : ''}`} disabled>
+              Periksa jawaban
+            </button>
           </div>
         </div>
       )}
@@ -588,23 +887,186 @@ function Kuis({ roomCode, onExit }: { roomCode: string; onExit: () => void }) {
   )
 }
 
-function Placeholder({
-  judul,
-  onAction,
-}: {
-  judul: string
-  onAction?: () => void
-}) {
+function Latihan({ onStart }: { onStart: (latihan: PaketLatihan) => void }) {
+  const [filter, setFilter] = useState<'Semua' | MataPelajaran>('Semua')
+  const latihanSorotan =
+    filter === 'Semua'
+      ? PAKET_LATIHAN[0]
+      : PAKET_LATIHAN.find((latihan) => latihan.mapel === filter) ?? PAKET_LATIHAN[0]
+  const latihanTerakhir = filter === 'Semua'
+  const latihanTerlihat =
+    filter === 'Semua'
+      ? PAKET_LATIHAN
+      : PAKET_LATIHAN.filter((latihan) => latihan.mapel === filter)
+
   return (
-    <section className="screen with-nav">
-      <div className="ph">
-        <h2>{judul}</h2>
-        <p>Halaman ini menunggu tampilan berikutnya.</p>
-        {onAction && (
-          <button className="btn" onClick={onAction}>
-            Lihat pratinjau hasil jawaban
+    <section className="latihan-screen">
+      <h1>Latihan</h1>
+      <p className="latihan-intro">Belajar mandiri tanpa batas waktu, Nilainya tidak masuk rapor.</p>
+      <div className="latihan-tabs">
+        {(['Semua', 'Matematika', 'Biologi', 'Sejarah'] as const).map((mapel) => (
+          <button
+            type="button"
+            key={mapel}
+            className={filter === mapel ? 'active' : ''}
+            aria-pressed={filter === mapel}
+            onClick={() => setFilter(mapel)}
+          >
+            {mapel}
           </button>
-        )}
+        ))}
+      </div>
+      <div className="latihan-current">
+        <span>{latihanTerakhir ? 'Lanjutkan latihan terakhir' : `Latihan ${filter}`}</span>
+        <h2>{latihanSorotan.judul} · {latihanSorotan.bab}</h2>
+        <div className="latihan-progress">
+          <i style={{ width: latihanTerakhir ? '60%' : '0%' }} />
+        </div>
+        <p>{latihanTerakhir ? '6/10 soal' : `0/${latihanSorotan.soal.length} soal`}</p>
+        <button type="button" onClick={() => onStart(latihanSorotan)}>
+          {latihanTerakhir ? 'Lanjutkan' : 'Mulai latihan'}
+        </button>
+      </div>
+      <h2 className="latihan-section-title">
+        {filter === 'Semua' ? 'Semua latihan' : `Latihan ${filter}`}
+      </h2>
+      <div className="latihan-list">
+        {latihanTerlihat.map((latihan) => (
+          <button
+            type="button"
+            className={`latihan-item ${latihan.warna}`}
+            key={latihan.id}
+            onClick={() => onStart(latihan)}
+          >
+            <span className="bab">{latihan.kode}</span>
+            <span className="latihan-item-text">
+              <b>{latihan.judul}</b>
+              <small>{latihan.info}</small>
+            </span>
+            <span className={`latihan-status ${latihan.status === 'Selesai' ? 'done' : ''}`}>
+              {latihan.status}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Peringkat() {
+  const [periode, setPeriode] = useState<'Minggu ini' | 'Bulan ini'>('Minggu ini')
+  const rows = [
+    ['4', 'FR', 'Fajar Ramadhan', '▲ 2', '880'],
+    ['5', 'NK', 'Nadia Kusuma', '▼ 1', '860'],
+    ['6', 'BP', 'Bagas Pratama', '▲ 1', '820'],
+    ['7', 'IP', 'Indah Permata', '—', '790'],
+  ]
+  return (
+    <section className="peringkat-screen">
+      <div className="peringkat-head">
+        <h1>Peringkat</h1>
+        <small>{USER.kelas}</small>
+      </div>
+      <div className="peringkat-tabs">
+        <button type="button" className="active">Siswa</button>
+        <button type="button">Tim</button>
+      </div>
+      <div className="periode-tabs" aria-label="Periode peringkat">
+        {(['Minggu ini', 'Bulan ini'] as const).map((pilihan) => (
+          <button
+            type="button"
+            key={pilihan}
+            className={periode === pilihan ? 'active' : ''}
+            aria-pressed={periode === pilihan}
+            onClick={() => setPeriode(pilihan)}
+          >
+            {pilihan}
+          </button>
+        ))}
+      </div>
+      <div className="podium">
+        <div className="podium-person first">
+          <div className="person-avatar">DS</div><b>Dimas</b><small>980 poin</small><em>1</em>
+        </div>
+        <div className="podium-person second">
+          <div className="person-avatar">WI</div><b>Wica (kamu)</b><small>940 poin</small><em>2</em>
+        </div>
+        <div className="podium-person third">
+          <div className="person-avatar">SP</div><b>Salsabila</b><small>910 poin</small><em>3</em>
+        </div>
+      </div>
+      <div className="peringkat-list">
+        {rows.map((row) => (
+          <div className="peringkat-row" key={row[0]}>
+            <span className="rank-number">{row[0]}</span>
+            <span className="initials">{row[1]}</span>
+            <span className="student-name">{row[2]}</span>
+            <span className="movement">{row[3]}</span>
+            <b>{row[4]}</b>
+          </div>
+        ))}
+        <div className="peringkat-row me">
+          <span className="rank-number">#2</span>
+          <span className="student-name">Kamu · 80 poin lagi untuk naik ke #1</span>
+          <b>940</b>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Profil({ onNavigate }: { onNavigate: (layar: Screen) => void }) {
+  return (
+    <section className="profil-screen">
+      <header className="profil-header">
+        <h1>Profil</h1>
+      </header>
+
+      <div className="profil-banner">
+        <div className="profil-identitas">
+          <div className="profil-avatar">{USER.nama.slice(0, 2).toUpperCase()}</div>
+          <div>
+            <h2>{USER.nama}</h2>
+            <p>{USER.kelas}<br />{USER.institusi}</p>
+          </div>
+        </div>
+        <span className="profil-label">Pelajar ADU</span>
+      </div>
+
+      <div className="profil-statistik">
+        <div className="profil-stat">
+          <small>Poin minggu ini</small>
+          <b>940</b>
+          <em>+20%</em>
+        </div>
+        <div className="profil-stat">
+          <small>Peringkat</small>
+          <b>#2</b>
+          <em>dari 32 siswa</em>
+        </div>
+        <div className="profil-stat">
+          <small>Akurasi</small>
+          <b>78%</b>
+          <em>4 hari beruntun</em>
+        </div>
+      </div>
+
+      <h2 className="profil-subjudul">Informasi profil</h2>
+      <div className="profil-detail">
+        <div className="profil-detail-row"><span>Nama</span><b>{USER.nama}</b></div>
+        <div className="profil-detail-row"><span>Kelas</span><b>{USER.kelas}</b></div>
+        <div className="profil-detail-row"><span>Institusi</span><b>{USER.institusi}</b></div>
+        <div className="profil-detail-row"><span>Guru pembimbing</span><b>{USER.guru}</b></div>
+      </div>
+
+      <h2 className="profil-subjudul">Pintasan</h2>
+      <div className="profil-pintasan">
+        <button type="button" onClick={() => onNavigate('latihan')}>
+          <IconList /> Latihan mandiri <span className="arrow"><IconArrow /></span>
+        </button>
+        <button type="button" onClick={() => onNavigate('peringkat')}>
+          <IconTrophy /> Lihat peringkat <span className="arrow"><IconArrow /></span>
+        </button>
       </div>
     </section>
   )
@@ -613,9 +1075,15 @@ function Placeholder({
 export default function App() {
   const [layar, setLayar] = useState<Screen>('splash')
   const [roomCode, setRoomCode] = useState('')
+  const [latihanAktif, setLatihanAktif] = useState(PAKET_LATIHAN[0])
   const [toastMsg, setToastMsg] = useState('')
   const [toastShow, setToastShow] = useState(false)
   const timer = useRef<number | undefined>(undefined)
+  const musicTimer = useRef<number | undefined>(undefined)
+  const musicIndex = useRef(0)
+  const audioContext = useRef<AudioContext | null>(null)
+  const audioOutput = useRef<GainNode | null>(null)
+  const audioUnsupportedNotice = useRef(false)
 
   const toast = useCallback((pesan: string) => {
     setToastMsg(pesan)
@@ -624,7 +1092,84 @@ export default function App() {
     timer.current = window.setTimeout(() => setToastShow(false), 2200)
   }, [])
 
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const getAudioContext = useCallback(() => {
+    if (typeof window.AudioContext !== 'function') {
+      if (!audioUnsupportedNotice.current) {
+        audioUnsupportedNotice.current = true
+        toast('Audio tidak didukung oleh browser ini')
+      }
+      return null
+    }
+
+    if (!audioContext.current) {
+      const context = new window.AudioContext()
+      const compressor = context.createDynamicsCompressor()
+      compressor.threshold.value = -3
+      compressor.knee.value = 0
+      compressor.ratio.value = 12
+      compressor.attack.value = 0.003
+      compressor.release.value = 0.18
+      const output = context.createGain()
+      output.gain.value = 1
+      output.connect(compressor)
+      compressor.connect(context.destination)
+      audioContext.current = context
+      audioOutput.current = output
+    }
+    const context = audioContext.current
+    if (context.state === 'suspended') {
+      void context.resume().catch((error: unknown) => {
+        console.error('Audio gagal diaktifkan', error)
+        toast('Audio tidak dapat diaktifkan')
+      })
+    }
+    return context
+  }, [toast])
+
+  const mulaiMusik = useCallback(() => {
+    const context = getAudioContext()
+    const output = audioOutput.current
+    if (!context || !output || musicTimer.current !== undefined) return
+
+    const melodi = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392]
+    musicTimer.current = window.setInterval(() => {
+      const langkah = musicIndex.current % melodi.length
+      playTone(context, output, melodi[langkah], 0.42, 1)
+      if (langkah === 0 || langkah === 4) {
+        playTone(context, output, langkah === 0 ? 130.81 : 146.83, 0.8, 1)
+      }
+      musicIndex.current += 1
+    }, 600)
+  }, [getAudioContext])
+
+  const bunyikanJawaban = useCallback((benar: boolean) => {
+    const context = getAudioContext()
+    const output = audioOutput.current
+    if (!context || !output) return
+    if (benar) {
+      playTone(context, output, 659.25, 0.16, 1)
+      playTone(context, output, 880, 0.22, 1, 0.14)
+    } else {
+      playTone(context, output, 329.63, 0.18, 1)
+      playTone(context, output, 220, 0.24, 1, 0.16)
+    }
+  }, [getAudioContext])
+
+  useEffect(() => () => {
+    window.clearTimeout(timer.current)
+    if (musicTimer.current !== undefined) window.clearInterval(musicTimer.current)
+    if (audioContext.current && audioContext.current.state !== 'closed') {
+      void audioContext.current.close().catch((error: unknown) => {
+        console.error('Audio gagal ditutup', error)
+      })
+    }
+  }, [])
+
+  const mulaiLatihan = (latihan: PaketLatihan) => {
+    setLatihanAktif(latihan)
+    setRoomCode('')
+    setLayar('kuis')
+  }
 
   return (
     <div className="adu">
@@ -632,28 +1177,45 @@ export default function App() {
       <div className="app">
         {/* Tambah layar baru: buat komponennya, lalu tambahkan di sini
             dan di tipe Screen (src/types.ts) */}
-        {layar === 'splash' && <Splash onStart={() => setLayar('beranda')} />}
+        {layar === 'splash' && (
+          <Splash
+            onStart={() => {
+              mulaiMusik()
+              setLayar('beranda')
+            }}
+          />
+        )}
         {layar === 'beranda' && (
           <Beranda
             onToast={toast}
             onNavigate={setLayar}
+            onStartLatihan={mulaiLatihan}
             onEnterRoom={(kode) => {
               setRoomCode(kode)
+              setLatihanAktif(PAKET_LATIHAN[0])
               setLayar('kuis')
             }}
           />
         )}
-        {layar === 'kuis' && <Kuis roomCode={roomCode} onExit={() => setLayar('beranda')} />}
+        {layar === 'kuis' && (
+          <Kuis
+            roomCode={roomCode}
+            soalList={latihanAktif.soal}
+            judulLatihan={latihanAktif.judul}
+            onExit={() => setLayar(roomCode ? 'beranda' : 'latihan')}
+            onAnswerSound={bunyikanJawaban}
+            onPeringkat={() => setLayar('peringkat')}
+          />
+        )}
         {layar === 'latihan' && (
-          <Placeholder judul="Latihan" onAction={() => setLayar('hasil')} />
+          <Latihan
+            onStart={mulaiLatihan}
+          />
         )}
-        {layar === 'hasil' && (
-          <HasilJawaban onKembali={() => setLayar('latihan')} />
-        )}
-        {layar === 'peringkat' && <Placeholder judul="Peringkat" />}
-        {layar === 'profil' && <Placeholder judul="Profil" />}
+        {layar === 'peringkat' && <Peringkat />}
+        {layar === 'profil' && <Profil onNavigate={setLayar} />}
 
-        {layar !== 'splash' && layar !== 'hasil' && layar !== 'kuis' && (
+        {layar !== 'splash' && layar !== 'kuis' && (
           <BottomNav active={layar} onChange={setLayar} />
         )}
 
