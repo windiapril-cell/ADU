@@ -13,9 +13,11 @@ export interface HasilJawabanProps {
   labelKembali?: string;
   hasilSoal?: (boolean | null)[];
   judulLatihan?: string;
+  siswaNama?: string;
+  akurasiBloom?: Record<string, number>;
   final?: boolean;
   onKembali?: () => void;
-  onUlangiSalah?: () => void;
+  onUlangi?: () => void;
   onPeringkat?: () => void;
 }
 
@@ -31,18 +33,20 @@ export default function HasilJawaban({
   labelKembali = "Kembali ke soal (simulasi)",
   hasilSoal = [],
   judulLatihan = "Barisan dan deret",
+  siswaNama = "Wica",
+  akurasiBloom,
   final = false,
   onKembali,
-  onUlangiSalah,
+  onUlangi,
   onPeringkat,
 }: HasilJawabanProps) {
   // Total poin dihitung dari total akhir dikurangi poin yang baru diperoleh.
   const awal = totalPoin - (benar ? poinDapat : 0);
   const nomorSalah = hasilSoal.flatMap((status, index) => status === false ? [index + 1] : []);
   const jumlahBenar = hasilSoal.filter((status) => status === true).length;
-  const aksiUtama = final && nomorSalah.length > 0 ? onUlangiSalah : onKembali;
+  const aksiUtama = final && nomorSalah.length > 0 ? onUlangi : onKembali;
   const labelUtama =
-    final && nomorSalah.length > 0 ? "Ulangi jawaban yang salah" : labelKembali;
+    final && nomorSalah.length > 0 ? "Ulangi latihan" : labelKembali;
   const [poinTampil, setPoinTampil] = useState(awal);
 
   useEffect(() => {
@@ -97,7 +101,7 @@ export default function HasilJawaban({
         </div>
         <div className="hj-ringkasan-teks">
           <h2>
-            {final ? "Latihan selesai, Wica!" : benar ? "Bagus, Wica!" : "Coba lagi, Wica!"}
+            {final ? `Latihan selesai, ${siswaNama}!` : benar ? `Bagus, ${siswaNama}!` : `Coba lagi, ${siswaNama}!`}
           </h2>
           <p>{final ? judulLatihan : benar ? judulLatihan : "Masih ada jawaban yang salah"}</p>
           <p>
@@ -112,15 +116,16 @@ export default function HasilJawaban({
 
       <div className="hj-level">
         <h2>Per level berpikir</h2>
-        <div className="hj-level-row">
-          <span>C1-C2</span><div><i style={{ width: "100%" }} /></div><b>100%</b>
-        </div>
-        <div className="hj-level-row">
-          <span>C3</span><div><i className="biru" style={{ width: "75%" }} /></div><b>75%</b>
-        </div>
-        <div className="hj-level-row">
-          <span>C4</span><div><i className="oranye" style={{ width: "50%" }} /></div><b>50%</b>
-        </div>
+        {(akurasiBloom
+          ? Object.entries(akurasiBloom)
+          : [["C1-C2", 100], ["C3", 75], ["C4", 50]] as [string, number][]
+        ).map(([level, akurasi], index) => (
+          <div className="hj-level-row" key={level}>
+            <span>{level}</span>
+            <div><i className={index === 1 ? "biru" : index > 1 ? "oranye" : ""} style={{ width: `${akurasi}%` }} /></div>
+            <b>{akurasi}%</b>
+          </div>
+        ))}
       </div>
 
       <div className="hj-pesan">

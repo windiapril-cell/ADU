@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import {
   DAFTAR_SOAL,
   SOAL_BIOLOGI,
@@ -8,7 +8,29 @@ import {
   WAKTU_PER_SOAL,
 } from '../data/soalContoh'
 import type { Soal } from '../data/soalContoh'
+import {
+  ambilBeranda,
+  ambilHasilLatihan,
+  ambilLatihan,
+  ambilPeringkat,
+  gabungSesi,
+  kirimJawaban,
+  masuk,
+  mulaiLatihan as mulaiLatihanApi,
+  pesanGalat,
+} from './services/dolanApi'
+import type {
+  BerandaSiswa,
+  HasilJawabanApi,
+  HasilLatihanApi,
+  LatihanTersedia,
+  PeringkatApi,
+  PercobaanLatihan,
+  Siswa,
+} from './services/dolanApi'
 import HasilJawaban from './components/HasilJawaban'
+import ApiQuiz from './components/ApiQuiz'
+import { ApiLatihan, ApiPeringkat, ApiProfil } from './components/ApiScreens'
 
 function playTone(
   context: AudioContext,
@@ -202,7 +224,7 @@ const CSS = `
 .adu .quiz-finish{text-align:center}
 
 /* ===== Latihan ===== */
-.adu .latihan-screen{position:absolute;inset:0;bottom:66px;overflow:hidden;background:var(--bg);padding:18px 16px}
+.adu .latihan-screen{position:absolute;inset:0;bottom:66px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:18px 16px}
 .adu .latihan-screen h1{font-size:24px;margin-bottom:4px}
 .adu .latihan-intro{font-size:12px;color:var(--muted);margin-bottom:14px}
 .adu .latihan-tabs{display:flex;gap:8px;margin-bottom:14px}
@@ -262,6 +284,23 @@ const CSS = `
 .adu .peringkat-row.me{height:40px;grid-template-columns:32px minmax(0,1fr) 36px;background:#172449;color:#fff}
 .adu .peringkat-row.me .rank-number{color:#fff;font-weight:700}
 .adu .peringkat-row.me .student-name{font-weight:500}
+.adu .login-screen{display:grid;place-items:center;padding:24px;background:var(--bg)}
+.adu .login-card{width:100%;max-width:380px;padding:24px;border-radius:20px;background:var(--card);box-shadow:0 12px 36px rgba(23,36,73,.12)}
+.adu .login-card h1{font-size:24px;margin-bottom:8px}
+.adu .login-card p{color:var(--muted);font-size:13px;margin-bottom:18px}
+.adu .login-card label{display:grid;gap:6px;margin:12px 0;font-size:12px;font-weight:600}
+.adu .login-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.adu .login-card button{width:100%;padding:13px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+.adu .login-card button:disabled{opacity:.55}
+.adu .login-error{min-height:18px;color:var(--danger);font-size:12px}
+.adu .quiz-feedback,.adu .api-error{padding:12px;border-radius:10px;background:#fff2e8;color:var(--text);font-size:12px}
+.adu .quiz-feedback strong{display:block;margin-bottom:4px}
+.adu .quiz-feedback p,.adu .api-error p{margin:4px 0}
+.adu .api-error{margin:8px 12px;background:#fff0f0;color:var(--danger)}
+.adu .api-error button{margin-left:8px;text-decoration:underline}
+.adu .quiz-input{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
+.adu .profil-logout{margin:16px;color:var(--danger);font-weight:700}
+.adu .empty-state{padding:18px;text-align:center;color:var(--muted);font-size:13px}
 
 /* ===== Modal & toast ===== */
 .adu .modal{position:absolute;inset:0;background:rgba(10,15,35,.55);display:flex;align-items:flex-end;z-index:20}
@@ -302,17 +341,9 @@ const CSS = `
 }
 `
 
-type Screen = 'splash' | 'beranda' | 'latihan' | 'kuis' | 'peringkat' | 'profil'
+type Screen = 'splash' | 'login' | 'beranda' | 'latihan' | 'kuis' | 'peringkat' | 'profil'
 
-interface Latihan {
-  id: string
-  bab: string
-  warna: 'o' | 'g'
-  judul: string
-  info: string
-}
-
-type MataPelajaran = 'Matematika' | 'Biologi' | 'Sejarah'
+type MataPelajaran = string
 
 interface PaketLatihan {
   id: string
@@ -326,7 +357,35 @@ interface PaketLatihan {
   soal: Soal[]
 }
 
-// Ganti dengan data dari backend / API nanti
+interface ApiPaketLatihan {
+  id: number
+  kode: string
+  bab: string
+  mapel: string
+  warna: 'orange' | 'green' | 'blue'
+  judul: string
+  info: string
+  status: string
+}
+
+function adaptasiLatihan(latihan: LatihanTersedia): ApiPaketLatihan {
+  const warna = latihan.mapel.toLowerCase().includes('bio')
+    ? 'green'
+    : latihan.mapel.toLowerCase().includes('sejarah')
+      ? 'blue'
+      : 'orange'
+  return {
+    id: latihan.id,
+    kode: latihan.bab,
+    bab: latihan.bab,
+    mapel: latihan.mapel,
+    warna,
+    judul: latihan.judul,
+    info: `${latihan.mapel} · ${latihan.jumlahSoal} soal · ${latihan.skorTerakhir === null ? 'Belum dikerjakan' : `skor terakhir ${latihan.skorTerakhir}`}`,
+    status: latihan.skorTerakhir === null ? 'Baru' : 'Selesai',
+  }
+}
+
 const USER = {
   nama: 'Wica',
   kelas: 'PTIC 5',
@@ -334,56 +393,11 @@ const USER = {
   guru: 'Uli Rizki, M.pd',
 }
 
-const LATIHAN: Latihan[] = [
-  { id: 'barisan-deret', bab: 'Bab 3', warna: 'o', judul: 'Barisan dan deret', info: 'Matematika · 10 soal · lanjutkan 6/10' },
-  { id: 'sistem-gerak', bab: 'Bab 1', warna: 'g', judul: 'Sistem gerak manusia', info: 'Biologi · 12 soal · baru' },
-]
-
 const PAKET_LATIHAN: PaketLatihan[] = [
-  {
-    id: 'barisan-deret',
-    kode: 'B3',
-    bab: 'Bab 3',
-    mapel: 'Matematika',
-    warna: 'orange',
-    judul: 'Barisan dan deret',
-    info: 'Matematika · 10 soal · C1-C4',
-    status: 'Sedang',
-    soal: DAFTAR_SOAL,
-  },
-  {
-    id: 'fungsi',
-    kode: 'B2',
-    bab: 'Bab 2',
-    mapel: 'Matematika',
-    warna: 'blue',
-    judul: 'Fungsi',
-    info: 'Matematika · 12 soal · nilai terbaik 80',
-    status: 'Selesai',
-    soal: SOAL_FUNGSI,
-  },
-  {
-    id: 'sistem-gerak',
-    kode: 'BIO',
-    bab: 'Bab 1',
-    mapel: 'Biologi',
-    warna: 'green',
-    judul: 'Sistem gerak manusia',
-    info: 'Biologi · 12 soal · C1-C4',
-    status: 'Baru',
-    soal: SOAL_BIOLOGI,
-  },
-  {
-    id: 'pergerakan-nasional',
-    kode: 'SEJ',
-    bab: 'Bab 1',
-    mapel: 'Sejarah',
-    warna: 'orange',
-    judul: 'Pergerakan nasional',
-    info: 'Sejarah · 8 soal · C1-C4',
-    status: 'Baru',
-    soal: SOAL_SEJARAH,
-  },
+  { id: 'barisan-deret', kode: 'B3', bab: 'Bab 3', mapel: 'Matematika', warna: 'orange', judul: 'Barisan dan deret', info: 'Matematika · 10 soal · C1-C4', status: 'Sedang', soal: DAFTAR_SOAL },
+  { id: 'fungsi', kode: 'B2', bab: 'Bab 2', mapel: 'Matematika', warna: 'blue', judul: 'Fungsi', info: 'Matematika · 12 soal · nilai terbaik 80', status: 'Selesai', soal: SOAL_FUNGSI },
+  { id: 'sistem-gerak', kode: 'BIO', bab: 'Bab 1', mapel: 'Biologi', warna: 'green', judul: 'Sistem gerak manusia', info: 'Biologi · 12 soal · C1-C4', status: 'Baru', soal: SOAL_BIOLOGI },
+  { id: 'pergerakan-nasional', kode: 'SEJ', bab: 'Bab 1', mapel: 'Sejarah', warna: 'orange', judul: 'Pergerakan nasional', info: 'Sejarah · 8 soal · C1-C4', status: 'Baru', soal: SOAL_SEJARAH },
 ]
 
 const IconStar = () => (
@@ -477,15 +491,55 @@ function Splash({ onStart }: SplashProps) {
   )
 }
 
+function Login({ onLogin }: { onLogin: (kodeKelas: string, nis: string) => Promise<void> }) {
+  const [kodeKelas, setKodeKelas] = useState('')
+  const [nis, setNis] = useState('')
+  const [error, setError] = useState('')
+  const [sedangMasuk, setSedangMasuk] = useState(false)
+
+  const kirim = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    setSedangMasuk(true)
+    try {
+      await onLogin(kodeKelas.trim(), nis.trim())
+    } catch (loginError) {
+      setError(pesanGalat(loginError))
+    } finally {
+      setSedangMasuk(false)
+    }
+  }
+
+  return (
+    <section className="screen login-screen">
+      <form className="login-card" onSubmit={kirim}>
+        <h1>Masuk ke ADU</h1>
+        <p>Gunakan kode kelas dan NIS siswa yang terdaftar di DOLAN.</p>
+        <label>
+          Kode kelas
+          <input value={kodeKelas} autoComplete="username" required onChange={(event) => setKodeKelas(event.target.value.toUpperCase())} />
+        </label>
+        <label>
+          NIS
+          <input value={nis} inputMode="numeric" autoComplete="current-password" required onChange={(event) => setNis(event.target.value)} />
+        </label>
+        <div className="login-error" role="alert">{error}</div>
+        <button type="submit" disabled={sedangMasuk}>{sedangMasuk ? 'Menghubungkan…' : 'Masuk'}</button>
+      </form>
+    </section>
+  )
+}
+
 interface RoomModalProps {
   onClose: () => void
-  onSubmit: (kode: string) => void
+  onSubmit: (kode: string) => Promise<void>
 }
 
 // Render komponen ini hanya saat modal terbuka, supaya input otomatis kosong
 function RoomModal({ onClose, onSubmit }: RoomModalProps) {
   const [kode, setKode] = useState('')
   const [error, setError] = useState('')
+  const [mengirim, setMengirim] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -495,12 +549,21 @@ function RoomModal({ onClose, onSubmit }: RoomModalProps) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const kirim = () => {
-    if (kode.length !== 6) {
-      setError('Kode harus 6 karakter.')
+  const kirim = async () => {
+    if (!/^\d{6}$/.test(kode)) {
+      setError('Kode room harus 6 digit angka.')
       return
     }
-    onSubmit(kode.toUpperCase())
+    setMengirim(true)
+    setError('')
+    try {
+      await onSubmit(kode)
+      onClose()
+    } catch (submitError) {
+      setError(pesanGalat(submitError))
+    } finally {
+      setMengirim(false)
+    }
   }
 
   return (
@@ -512,29 +575,29 @@ function RoomModal({ onClose, onSubmit }: RoomModalProps) {
     >
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="judul-room">
         <h3 id="judul-room">Masukkan kode room</h3>
-        <p>Kode ada di smartboard kelas, terdiri dari 6 karakter.</p>
+        <p>Kode ada di smartboard kelas, terdiri dari 6 digit angka.</p>
         <input
           autoFocus
           value={kode}
           maxLength={6}
-          placeholder="ABC123"
+          placeholder="482913"
           autoComplete="off"
           aria-label="Kode room"
           onChange={(e) => {
-            setKode(e.target.value.replace(/[^a-z0-9]/gi, ''))
+            setKode(e.target.value.replace(/\D/g, ''))
             setError('')
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') kirim()
+            if (e.key === 'Enter') void kirim()
           }}
         />
         <div className="err">{error}</div>
         <div className="row">
-          <button className="btn alt" onClick={onClose}>
+          <button type="button" className="btn alt" onClick={onClose} disabled={mengirim}>
             Batal
           </button>
-          <button className="btn" onClick={kirim}>
-            Masuk room
+          <button type="button" className="btn" onClick={() => void kirim()} disabled={mengirim}>
+            {mengirim ? 'Memeriksa…' : 'Masuk room'}
           </button>
         </div>
       </div>
@@ -543,36 +606,27 @@ function RoomModal({ onClose, onSubmit }: RoomModalProps) {
 }
 
 interface BerandaProps {
+  siswa: Siswa
+  dashboard: BerandaSiswa
+  peringkat: PeringkatApi
+  latihan: ApiPaketLatihan[]
   onToast: (pesan: string) => void
   onNavigate: (layar: Screen) => void
-  onEnterRoom: (kode: string) => void
-  onStartLatihan: (latihan: PaketLatihan) => void
+  onEnterRoom: (kode: string) => Promise<string>
+  onStartLatihan: (latihan: ApiPaketLatihan) => void
 }
 
-function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaProps) {
+function Beranda({ siswa, dashboard, peringkat, latihan, onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaProps) {
   const [bellRead, setBellRead] = useState(false)
-  const [siswa, setSiswa] = useState(18)
-  const [joined, setJoined] = useState(false)
   const [roomOpen, setRoomOpen] = useState(false)
-
-  const gabung = () => {
-    if (joined) {
-      onToast('Kamu sudah bergabung')
-      return
+  const sesi = dashboard.sesiBerlangsung[0]
+  const peringkatSaya = peringkat.siswa.find((item) => item.saya)
+  const joinSesi = async (kode: string) => {
+    try {
+      onToast(await onEnterRoom(kode))
+    } catch (error) {
+      onToast(pesanGalat(error))
     }
-    setJoined(true)
-    setSiswa((n) => n + 1)
-    onToast('Kamu bergabung ke Speed Clash!')
-    // onNavigate('speedclash') // ← sambungkan ke layar game nanti
-  }
-
-  const mulaiLatihan = (id: string) => {
-    const latihan = PAKET_LATIHAN.find((item) => item.id === id)
-    if (!latihan) {
-      onToast('Latihan tidak tersedia')
-      return
-    }
-    onStartLatihan(latihan)
   }
 
   return (
@@ -580,10 +634,10 @@ function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaPr
       <div className="content">
         <div className="top">
           <button type="button" className="profile-link" onClick={() => onNavigate('profil')}>
-            <span className="avatar">{USER.nama.slice(0, 2).toUpperCase()}</span>
+            <span className="avatar">{siswa.nama.slice(0, 2).toUpperCase()}</span>
             <span className="who">
-            <small>{USER.kelas} · {USER.institusi}</small>
-            <b>Hai, {USER.nama}</b>
+            <small>{siswa.kelas} · Tim {siswa.tim}</small>
+            <b>Hai, {siswa.nama}</b>
             </span>
           </button>
           <button
@@ -600,15 +654,15 @@ function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaPr
         </div>
 
         <div className="live">
-          <div className="st">Sedang berlangsung di kelasmu</div>
+          <div className="st">{sesi ? 'Sesi kelas tersedia' : 'Belum ada sesi kelas'}</div>
           <h2>
-            Speed Clash
+            {sesi?.nama ?? 'Speed Clash'}
             <br />
-            Arena Duel Ilmu
+            {sesi?.kuisJudul ?? 'Arena Duel Ilmu'}
           </h2>
-          <p>{USER.guru} · {siswa} siswa sudah bergabung</p>
-          <button className="join" onClick={gabung}>
-            {joined ? 'Sudah bergabung' : 'Gabung sekarang'}
+          <p>{sesi ? `Room ${sesi.kodeRoom} · ${sesi.template}` : 'Guru belum membuka sesi untuk kelasmu.'}</p>
+          <button className="join" onClick={() => sesi && void joinSesi(sesi.kodeRoom)} disabled={!sesi}>
+            {sesi ? 'Gabung sekarang' : 'Belum tersedia'}
             <span className="go">
               <IconArrow />
             </span>
@@ -631,21 +685,21 @@ function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaPr
         <div className="stats">
           <button type="button" className="stat" onClick={() => onNavigate('peringkat')}>
             <small>Poin minggu ini</small>
-            <b>940</b>
+            <b>{peringkatSaya?.poin ?? 0}</b>
             <span className="pb"><i style={{ width: '70%', background: 'var(--orange)' }} /></span>
-            <em className="up">+20%</em>
+            <em>berdasarkan API</em>
           </button>
           <button type="button" className="stat" onClick={() => onNavigate('peringkat')}>
             <small>Peringkat kelas</small>
-            <b>#2</b>
+            <b>{peringkatSaya ? `#${peringkatSaya.peringkat}` : '—'}</b>
             <span className="pb"><i style={{ width: '94%', background: 'var(--teal)' }} /></span>
-            <em>dari 32</em>
+            <em>dari {peringkat.siswa.length} siswa</em>
           </button>
           <button type="button" className="stat" onClick={() => onNavigate('latihan')}>
             <small>Akurasi</small>
-            <b>78%</b>
-            <span className="pb"><i style={{ width: '78%', background: 'var(--blue)' }} /></span>
-            <em>4 hari beruntun</em>
+            <b>{dashboard.statistik.akurasi}%</b>
+            <span className="pb"><i style={{ width: `${dashboard.statistik.akurasi}%`, background: 'var(--blue)' }} /></span>
+            <em>{dashboard.statistik.jumlahJawaban} jawaban</em>
           </button>
         </div>
 
@@ -654,8 +708,8 @@ function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaPr
           <button onClick={() => onNavigate('latihan')}>Semua</button>
         </div>
         <div className="list">
-          {LATIHAN.map((l) => (
-            <button type="button" className="ex" key={l.judul} onClick={() => mulaiLatihan(l.id)}>
+          {latihan.slice(0, 2).map((l) => (
+            <button type="button" className="ex" key={l.id} onClick={() => onStartLatihan(l)}>
               <span className={`chip ${l.warna}`}>{l.bab}</span>
               <span className="t">
                 <b>{l.judul}</b>
@@ -664,15 +718,15 @@ function Beranda({ onToast, onNavigate, onEnterRoom, onStartLatihan }: BerandaPr
               <span className="play">Main</span>
             </button>
           ))}
+          {latihan.length === 0 && <div className="empty-state">Belum ada latihan yang tersedia untuk kelasmu.</div>}
         </div>
       </div>
 
       {roomOpen && (
         <RoomModal
           onClose={() => setRoomOpen(false)}
-          onSubmit={(kode) => {
-            setRoomOpen(false)
-            onEnterRoom(kode)
+          onSubmit={async (kode) => {
+            onToast(await onEnterRoom(kode))
           }}
         />
       )}
@@ -813,7 +867,7 @@ function Kuis({
           pembahasan={`Jawaban yang benar adalah ${soal.pilihan[soal.benar]}.`}
           labelKembali={roomCode ? 'Kembali ke beranda' : 'Kembali ke latihan'}
           onKembali={onExit}
-          onUlangiSalah={ulangiJawabanSalah}
+          onUlangi={ulangiJawabanSalah}
           onPeringkat={onPeringkat}
         />
       ) : (
@@ -1074,8 +1128,17 @@ function Profil({ onNavigate }: { onNavigate: (layar: Screen) => void }) {
 
 export default function App() {
   const [layar, setLayar] = useState<Screen>('splash')
-  const [roomCode, setRoomCode] = useState('')
-  const [latihanAktif, setLatihanAktif] = useState(PAKET_LATIHAN[0])
+  const [token, setToken] = useState<string | null>(null)
+  const [siswa, setSiswa] = useState<Siswa | null>(null)
+  const [dashboard, setDashboard] = useState<BerandaSiswa | null>(null)
+  const [latihanApi, setLatihanApi] = useState<LatihanTersedia[]>([])
+  const [peringkat, setPeringkat] = useState<PeringkatApi | null>(null)
+  const [periodePeringkat, setPeriodePeringkat] = useState<'minggu' | 'bulan'>('minggu')
+  const [memuatPeringkat, setMemuatPeringkat] = useState(false)
+  const [latihanAktif, setLatihanAktif] = useState<ApiPaketLatihan | null>(null)
+  const [latihanBawaanAktif, setLatihanBawaanAktif] = useState<PaketLatihan | null>(null)
+  const [percobaan, setPercobaan] = useState<PercobaanLatihan | null>(null)
+  const [apiError, setApiError] = useState('')
   const [toastMsg, setToastMsg] = useState('')
   const [toastShow, setToastShow] = useState(false)
   const timer = useRef<number | undefined>(undefined)
@@ -1091,6 +1154,108 @@ export default function App() {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setToastShow(false), 2200)
   }, [])
+
+  const muatData = useCallback(async (authToken: string) => {
+    const [dataBeranda, daftarLatihan, dataPeringkat] = await Promise.all([
+      ambilBeranda(authToken),
+      ambilLatihan(authToken),
+      ambilPeringkat(authToken, 'minggu'),
+    ])
+    setSiswa(dataBeranda.siswa)
+    setDashboard(dataBeranda)
+    setLatihanApi(daftarLatihan)
+    setPeringkat(dataPeringkat)
+    setPeriodePeringkat('minggu')
+  }, [])
+
+  useEffect(() => {
+    const savedToken = window.localStorage.getItem('adu-dolan-token')
+    if (!savedToken) return
+    void muatData(savedToken)
+      .then(() => {
+        setToken(savedToken)
+        setLayar('beranda')
+      })
+      .catch((error: unknown) => {
+        window.localStorage.removeItem('adu-dolan-token')
+        setApiError(`Sesi sebelumnya tidak dapat dipulihkan: ${pesanGalat(error)}`)
+        setLayar('login')
+      })
+  }, [muatData])
+
+  const loginSiswa = async (kodeKelas: string, nis: string) => {
+    const sesi = await masuk(kodeKelas, nis)
+    await muatData(sesi.token)
+    window.localStorage.setItem('adu-dolan-token', sesi.token)
+    setToken(sesi.token)
+    setApiError('')
+    setLayar('beranda')
+  }
+
+  const muatPeringkat = async (periode: 'minggu' | 'bulan') => {
+    if (!token) return
+    setMemuatPeringkat(true)
+    setApiError('')
+    try {
+      setPeringkat(await ambilPeringkat(token, periode))
+      setPeriodePeringkat(periode)
+    } catch (error) {
+      setApiError(pesanGalat(error))
+    } finally {
+      setMemuatPeringkat(false)
+    }
+  }
+
+  const mulaiLatihan = async (latihan: ApiPaketLatihan) => {
+    if (!token) {
+      setApiError('Silakan masuk terlebih dahulu untuk memulai latihan.')
+      return
+    }
+    setApiError('')
+    try {
+      const sesiLatihan = await mulaiLatihanApi(token, latihan.id)
+      setLatihanBawaanAktif(null)
+      setLatihanAktif(latihan)
+      setPercobaan(sesiLatihan)
+      setLayar('kuis')
+    } catch (error) {
+      setApiError(pesanGalat(error))
+    }
+  }
+
+  const mulaiLatihanBawaan = (latihanId: string) => {
+    const latihan = PAKET_LATIHAN.find((item) => item.id === latihanId)
+    if (!latihan) {
+      setApiError('Soal bawaan ADU tidak ditemukan.')
+      return
+    }
+
+    setApiError('')
+    setLatihanAktif(null)
+    setPercobaan(null)
+    setLatihanBawaanAktif(latihan)
+    setLayar('kuis')
+  }
+
+  const gabungRoom = async (kode: string) => {
+    if (!token) throw new Error('Silakan masuk terlebih dahulu.')
+    const hasilGabung = await gabungSesi(token, kode)
+    return `Berhasil bergabung ke ${hasilGabung.sesi.nama}. API belum menyediakan soal room untuk dimainkan.`
+  }
+
+  const keluar = () => {
+    window.localStorage.removeItem('adu-dolan-token')
+    setToken(null)
+    setSiswa(null)
+    setDashboard(null)
+    setLatihanApi([])
+    setPeringkat(null)
+    setLatihanAktif(null)
+    setLatihanBawaanAktif(null)
+    setPercobaan(null)
+    setApiError('')
+    setLayar('login')
+  }
 
   const getAudioContext = useCallback(() => {
     if (typeof window.AudioContext !== 'function') {
@@ -1165,57 +1330,89 @@ export default function App() {
     }
   }, [])
 
-  const mulaiLatihan = (latihan: PaketLatihan) => {
-    setLatihanAktif(latihan)
-    setRoomCode('')
-    setLayar('kuis')
-  }
-
   return (
     <div className="adu">
       <style>{CSS}</style>
       <div className="app">
-        {/* Tambah layar baru: buat komponennya, lalu tambahkan di sini
-            dan di tipe Screen (src/types.ts) */}
         {layar === 'splash' && (
           <Splash
             onStart={() => {
               mulaiMusik()
-              setLayar('beranda')
+              setLayar(token ? 'beranda' : 'login')
             }}
           />
         )}
-        {layar === 'beranda' && (
+        {layar === 'login' && <Login onLogin={loginSiswa} />}
+        {layar === 'beranda' && siswa && dashboard && peringkat && (
           <Beranda
+            siswa={siswa}
+            dashboard={dashboard}
+            peringkat={peringkat}
+            latihan={latihanApi.map(adaptasiLatihan)}
             onToast={toast}
             onNavigate={setLayar}
             onStartLatihan={mulaiLatihan}
-            onEnterRoom={(kode) => {
-              setRoomCode(kode)
-              setLatihanAktif(PAKET_LATIHAN[0])
-              setLayar('kuis')
-            }}
+            onEnterRoom={gabungRoom}
           />
         )}
-        {layar === 'kuis' && (
+        {layar === 'kuis' && latihanBawaanAktif && (
           <Kuis
-            roomCode={roomCode}
-            soalList={latihanAktif.soal}
-            judulLatihan={latihanAktif.judul}
-            onExit={() => setLayar(roomCode ? 'beranda' : 'latihan')}
+            roomCode=""
+            soalList={latihanBawaanAktif.soal}
+            judulLatihan={latihanBawaanAktif.judul}
+            onExit={() => {
+              setLatihanBawaanAktif(null)
+              setLayar('latihan')
+            }}
             onAnswerSound={bunyikanJawaban}
             onPeringkat={() => setLayar('peringkat')}
           />
         )}
-        {layar === 'latihan' && (
-          <Latihan
-            onStart={mulaiLatihan}
+        {layar === 'kuis' && !latihanBawaanAktif && token && percobaan && latihanAktif && siswa && (
+          <ApiQuiz
+            key={percobaan.percobaanId}
+            token={token}
+            percobaan={percobaan}
+            namaSiswa={siswa.nama.split(' ')[0]}
+            onExit={() => setLayar('latihan')}
+            onRetry={() => void mulaiLatihan(latihanAktif)}
+            onAnswerSound={bunyikanJawaban}
+            onPeringkat={() => setLayar('peringkat')}
           />
         )}
-        {layar === 'peringkat' && <Peringkat />}
-        {layar === 'profil' && <Profil onNavigate={setLayar} />}
+        {layar === 'latihan' && <ApiLatihan
+          latihan={latihanApi.map(adaptasiLatihan)}
+          latihanBawaan={PAKET_LATIHAN}
+          onStart={(latihan) => void mulaiLatihan(latihan)}
+          onStartBawaan={mulaiLatihanBawaan}
+        />}
+        {layar === 'peringkat' && siswa && peringkat && (
+          <ApiPeringkat
+            siswa={siswa}
+            peringkat={peringkat}
+            periode={periodePeringkat}
+            memuat={memuatPeringkat}
+            onPeriodeChange={(periode) => void muatPeringkat(periode)}
+          />
+        )}
+        {layar === 'profil' && siswa && dashboard && peringkat && (
+          <ApiProfil
+            siswa={siswa}
+            dashboard={dashboard}
+            peringkat={peringkat}
+            onNavigate={setLayar}
+            onLogout={keluar}
+          />
+        )}
 
-        {layar !== 'splash' && layar !== 'kuis' && (
+        {apiError && (
+          <div className="api-error" role="alert">
+            {apiError}
+            <button type="button" onClick={() => setApiError('')}>Tutup</button>
+          </div>
+        )}
+
+        {layar !== 'splash' && layar !== 'login' && layar !== 'kuis' && (
           <BottomNav active={layar} onChange={setLayar} />
         )}
 
